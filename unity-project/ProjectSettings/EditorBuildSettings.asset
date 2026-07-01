@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Home.unity
+    guid: ef74dd19dffdb994389222cc4e5e2bc3
+  - enabled: 1
+    path: Assets/Scenes/AR_Screen.unity
+    guid: 1a2efb56ba3d0444b9746cc312eb62b7
+  - enabled: 1
+    path: Assets/Scenes/About_Team.unity
+    guid: 04c263f619631e24c9abfb7f42088d99
+  - enabled: 1
+    path: Assets/Scenes/info.unity
+    guid: 2ec14c2d7a9038a4ea566a54d9b824ed
+  - enabled: 1
+    path: Assets/Scenes/Tips.unity
+    guid: 536bf099449160849b84db26e11572ad
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_UseUCBPForAssetBundles: 0

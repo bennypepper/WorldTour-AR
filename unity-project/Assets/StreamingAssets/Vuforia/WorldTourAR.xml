@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QCARConfig>
+  <Tracking>
+    <ImageTarget name="ulun-danu" size="1.000000 1.000000" />
+    <ImageTarget name="taj-mahal" size="1.000000 1.000000" />
+    <ImageTarget name="sphinx" size="1.000000 1.000000" />
+    <ImageTarget name="pisa" size="1.000000 1.000000" />
+    <ImageTarget name="petronas" size="1.000000 1.000000" />
+    <ImageTarget name="opera-house" size="1.000000 1.000000" />
+    <ImageTarget name="moai" size="1.000000 1.000000" />
+    <ImageTarget name="great-wall" size="1.000000 1.000000" />
+    <ImageTarget name="liberty" size="1.000000 1.000000" />
+    <ImageTarget name="pyramid" size="1.000000 1.000000" />
+    <ImageTarget name="fuji" size="1.000000 1.000000" />
+    <ImageTarget name="el-castilo" size="1.000000 1.000000" />
+    <ImageTarget name="christ-the-redeemer" size="1.000000 1.000000" />
+    <ImageTarget name="eifel" size="1.000000 1.000000" />
+    <ImageTarget name="big-ben" size="1.000000 1.000000" />
+    <ImageTarget name="burj-khalifa" size="1.000000 1.000000" />
+  </Tracking>
+</QCARConfig>
