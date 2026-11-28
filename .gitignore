@@ -1,50 +1,47 @@
-# ==========================================
-# Large & Backup Files (Root level)
-# ==========================================
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+*license*.txt
+
+# Vercel & deployment
+.vercel/
+
+# Logs & temporary files
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+*.tmp
+
+# Archives & large binaries
 *.zip
 *.rar
 *.apk
 *.ipa
-PRD_WorldTour_AR.md
+*.tgz
 
-# ==========================================
-# Unity Project Temp/Generated Files
-# ==========================================
-/[Uu]nity-project/[Ll]ibrary/
-/[Uu]nity-project/[Tt]emp/
-/[Uu]nity-project/[Oo]bj/
-/[Uu]nity-project/[Bb]uild/
-/[Uu]nity-project/[Bb]uilds/
-/[Uu]nity-project/[Ll]ogs/
-/[Uu]nity-project/[Uu]ser[Ss]ettings/
-/[Uu]nity-project/.utmp/
-
-# Unity IL2CPP / Burst build artifacts
-/[Uu]nity-project/*_BackUpThisFolder_ButDontShipItWithYourGame/
-/[Uu]nity-project/*_BurstDebugInformation_DoNotShip/
-
-# ==========================================
-# IDE and Editor Files
-# ==========================================
+# IDE & OS
 .vscode/
 .idea/
-*.sln
-*.csproj
-*.unityproj
-*.suo
-*.tmp
-*.user
-*.userprefs
-*.pidb
-*.booproj
-*.svd
-*.pdb
-*.opendb
-*.VC.db
-
-# ==========================================
-# OS Specific Files
-# ==========================================
 .DS_Store
 Thumbs.db
 desktop.ini

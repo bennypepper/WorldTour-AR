@@ -1,97 +1,65 @@
-# WorldTour AR: World Landmarks 🌍✨
+# WorldTour AR v2 — Interactive WebAR & 3D World Landmarks Explorer
+
 > **"Scan. Explore. Discover the World."**
 
-[![Platform](https://img.shields.io/badge/Platform-Android-green.svg)](#)
-[![Engine](https://img.shields.io/badge/Unity-2022.3%20LTS-blue.svg)](#)
-[![RenderPipeline](https://img.shields.io/badge/URP-Universal%20Render%20Pipeline-orange.svg)](#)
-[![ARSDK](https://img.shields.io/badge/AR--SDK-Vuforia%20Engine-red.svg)](#)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-WebGL-049EF4.svg)](https://threejs.org/)
+[![MindAR](https://img.shields.io/badge/WebAR-MindAR-EE4D2D.svg)](https://hiukim.github.io/mind-ar-js-doc/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**WorldTour AR** is an interactive mobile Augmented Reality (AR) application designed to introduce and educate users about 16 of the most famous historical landmarks around the globe. The app brings scaled 3D models into the real world through image tracking technology, complete with contextual educational info cards and interactive trivia quizzes.
+**WorldTour AR v2** is an interactive WebAR Progressive Web App (PWA) that brings **16 iconic world landmarks** to life through custom procedural Three.js architectural miniatures, live 16-card camera image tracking, structured bilingual Info Cards (`ID` / `EN`), Fisher-Yates Trivia Challenges, a collectible **Virtual Explorer Passport**, and a downloadable **Global Explorer Certificate**.
 
-This project was developed as a final project for the **Extended Reality Design** course, Informatics Engineering Department, Ma Chung University.
-
----
-
-## 🚀 Key Features
-
-- **16 Interactive 3D Landmarks:** Features mobile-optimized (low-poly, high-performance) 3D models of iconic world landmarks.
-- **Interactive Info Cards:** Displays comprehensive details such as Name, Country, Location, Year Built, Historical Description, and Fun Facts.
-- **Educational Trivia Quizzes:** Each landmark features a quiz to test the user's knowledge after exploring.
-- **Learning Progress Tracker:** Locally saves exploration progress using Unity's `PlayerPrefs`, tracking scanned landmarks and showing a completion percentage slider.
+Originally created as a final project for the **Extended Reality Design** course (Informatics Engineering, Ma Chung University — legacy Android Unity APK preserved under GitHub Release [`v1.0.0`](../../releases/tag/v1.0.0)), v2 completely re-engineers the experience for instant cross-platform access on **Android, iOS, and Desktop** with zero license keys and zero heavy downloads.
 
 ---
 
-## 📁 Repository Structure
+## Key Features (PRD Fase 1 + Fase 2 Complete)
 
-The repository is organized as follows:
-
-```
-WorldTour-AR/
-├── .gitignore                # Git ignore rules for Unity cache and builds
-├── LICENSE                   # MIT License
-├── README.md                 # Project documentation (this file)
-├── PRD_WorldTour_AR.md       # Product Requirement Document (in Indonesian)
-│
-├── unity-project/            # Unity 2022.3 LTS Project Source
-│   ├── Assets/               # Scripts, Scenes, Prefabs, Materials, etc.
-│   ├── Packages/             # Unity Package Manager Manifests
-│   └── ProjectSettings/      # Unity Project Configurations
-│
-├── design-assets/            # Promotional and Design Assets
-│   ├── booklet-posters/      # Guide booklet & promotional posters (PDF/PNG)
-│   ├── ui-mockups/           # UI/UX design mockups
-│   └── markers/              # 16 Vuforia Image Targets (for printing or scanning)
-│
-└── media-audio/              # Sound effects and atmospheric background music
-```
+- **16 Bespoke 3D Architectural Miniatures:** Custom procedural Three.js dioramas with Day / Sunset / Night illumination, living animations (sparkling Eiffel Tower, animated Big Ben clock hands, flickering Statue of Liberty torch, shimmering Lake Beratan ripples, moonlit Taj Mahal), and interactive 3D architectural hotspot callouts.
+- **Live 16-Marker WebAR Camera (`MindAR.js`):** Point your phone camera at any of the 16 marker cards (on paper or displayed on a laptop screen) to spawn the 3D landmark directly onto the card, complete with **AR Photo Snapshot** capture.
+- **No-Marker 3D Explorer Mode:** Inspect all 16 landmarks directly in your browser without printing cards; physical camera scans earn an **AR Verified** badge on your passport stamp.
+- **Collectible Virtual Passport Book:** Track progress across all 16 countries (`4×4` grid with continent filters), unlock unique vector ink country stamps with spring slam animation, and upgrade stamps to **Gold Explorer Seals** by scoring `3/3` in trivia.
+- **Interactive Trivia Challenges (`48` Bilingual Questions):** 3 curated questions per landmark with **Fisher-Yates shuffled options** (anti-cheat), instant SFX feedback, and gentle info-card hints.
+- **Global Explorer Certificate:** Canvas-rendered `1600×1130` PNG certificate with your explorer name, date, completion stats, stamp strip, and Web Share / PNG download support.
+- **Built-In Printable Marker Deck:** Display any of the 16 markers full-screen to scan with your phone, or print the full deck directly from the browser (`@media print` layout).
 
 ---
 
-## ⚙️ Technical Specifications
+## Tech Stack
 
-| Component | Specification |
+| Layer | Technology |
 |---|---|
-| **Game Engine** | Unity 2022.3 LTS |
-| **Render Pipeline** | Universal Render Pipeline (URP) |
-| **AR SDK** | Vuforia Engine 10.x |
-| **Scripting Backend** | IL2CPP (ARM64) |
-| **Target OS** | Android 8.0 (Oreo / API Level 26) or higher |
-| **Graphics Limits** | Max 3,000–5,000 tris per landmark (ASTC Compressed textures) |
+| **Framework** | Next.js 16 (App Router, React 19, TypeScript strict) |
+| **3D Engine** | Three.js (procedural PBR miniatures, ACES Filmic tone mapping, soft shadows) |
+| **WebAR Tracking** | Self-hosted MindAR image tracker (`public/vendor/mindar/`, `public/targets/worldtour.mind`) |
+| **Styling & Fonts** | Tailwind CSS v4 + self-hosted `Fraunces` & `Plus Jakarta Sans` (`next/font/google`) |
+| **State & Audio** | `localStorage` Passport state machine + HTML5 Audio / Web Audio API soundscape |
+| **Verification** | Vitest (`src/lib/__tests__`), ESLint 9, GitHub Actions CI |
 
 ---
 
-## 📲 Download & Try the App
+## Local Development
 
-To try the app on your Android device:
-1. Go to the **[GitHub Releases](../../releases)** section on the right side of this repository.
-2. Download the **`WorldTour AR.apk`** file.
-3. Install the APK on your Android smartphone (enable installation from unknown sources if prompted).
-4. Open the **`design-assets/markers/`** folder on your computer or print them out.
-5. Launch the app, enter AR mode, and scan any of the 16 markers to spawn the 3D landmark!
+```bash
+npm install
+npm run dev
+```
 
----
+Open `http://localhost:3000`. Note: live camera access on mobile phones requires HTTPS (served automatically on Vercel or via a local HTTPS tunnel).
 
-## 🛠️ Development & Setup Guide
+### Verification Commands
 
-If you wish to open the project in Unity and build upon it:
-
-1. **Prerequisites:**
-   - Install Unity Hub.
-   - Install **Unity Editor 2022.3 LTS** with *Android Build Support*, *OpenJDK*, and *Android SDK & NDK Tools*.
-2. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/bennypepper/WorldTour-AR.git
-   ```
-3. **Open Project:**
-   - Open Unity Hub.
-   - Click **Add** -> **Add project from disk**.
-   - Select the **`unity-project`** folder inside the cloned repository.
-   - Unity will automatically regenerate the `Library` folder on the first launch (this may take a few minutes).
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
 ---
 
-## 📝 License & Documentation
-* **MIT License:** Distributed under the MIT License. See [LICENSE](LICENSE) for more details.
-* **Product Requirement Document (PRD):** Refer to [PRD_WorldTour_AR.md](PRD_WorldTour_AR.md) (in Indonesian) for game mechanics, database tables, and trivia question lists.
-* **Booklet & Posters:** Access the booklets and posters in [design-assets/booklet-posters/](design-assets/booklet-posters/).
+## Documentation & Legacy Release
+
+- **Original Product Requirement Document (PRD v2.0):** [docs/PRD_WorldTour_AR.md](docs/PRD_WorldTour_AR.md)
+- **Legacy Unity 6 + Vuforia Android APK (`v1.0.0`):** [GitHub Releases](../../releases/tag/v1.0.0)
+- **License:** [MIT](LICENSE)
