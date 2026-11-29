@@ -122,9 +122,11 @@ export interface UIStrings {
     subtitle: string;
     printDeck: string;
     howToTitle: string;
-    steps: string[];
+    howToSubtitle: string;
+    steps: { title: string; detail: string }[];
     teamTitle: string;
     teamSubtitle: string;
+    supervisorLabel: string;
     openFullscreen: string;
     closeFullscreen: string;
     scanPrompt: string;
@@ -272,15 +274,32 @@ export const STRINGS: Record<Locale, UIStrings> = {
         "Tampilkan kartu di layar laptop untuk dipindai ponselmu, atau cetak lembar marker untuk pengalaman AR di atas meja.",
       printDeck: "Cetak Semua Marker",
       howToTitle: "Cara Menggunakan WorldTour AR",
+      howToSubtitle: "Lima langkah cepat untuk memindai marker dan mengumpulkan 16 cap paspor.",
       steps: [
-        "Siapkan kartu marker di halaman ini (tampilkan di layar lain atau cetak di kertas).",
-        "Buka tab Kamera AR dan berikan izin akses kamera belakang.",
-        "Arahkan kamera dengan stabil ke kartu marker hingga model 3D muncul di atasnya.",
-        "Ketuk tombol Info & Fakta untuk membaca sejarah serta fakta unik landmark.",
-        "Jawab Tantangan Trivia untuk menumbuk cap negara ke Paspor Penjelajahmu hingga 16/16!",
+        {
+          title: "Siapkan Kartu Marker",
+          detail: "Ketuk kartu di atas untuk layar penuh di laptop, atau cetak dek marker di kertas.",
+        },
+        {
+          title: "Buka Kamera AR",
+          detail: "Buka tab Kamera AR di browser ponselmu (tanpa instal aplikasi) dan izinkan kamera.",
+        },
+        {
+          title: "Pindai Kartu",
+          detail: "Arahkan kamera stabil ke kartu marker hingga model 3D landmark muncul di atasnya.",
+        },
+        {
+          title: "Baca Info & Fakta",
+          detail: "Ketuk Info & Fakta untuk mempelajari sejarah, arsitektur, dan fakta unik landmark.",
+        },
+        {
+          title: "Kumpulkan 16 Cap",
+          detail: "Jawab Tantangan Trivia untuk menumbuk cap negara ke Paspor hingga meraih sertifikat!",
+        },
       ],
       teamTitle: "Tim Pengembang",
-      teamSubtitle: "Dikembangkan awalnya sebagai proyek Extended Reality Design, Teknik Informatika Universitas Ma Chung — kini ditingkatkan ke WebAR v2.",
+      teamSubtitle: "Dikembangkan awalnya untuk mata kuliah Extended Reality Design, Teknik Informatika Universitas Ma Chung — kini ditingkatkan ke WebAR v2.",
+      supervisorLabel: "Dosen Pembimbing",
       openFullscreen: "Perbesar untuk Scan",
       closeFullscreen: "Tutup",
       scanPrompt: "Arahkan kamera ponsel (tab Kamera AR) ke kartu ini",
@@ -426,16 +445,33 @@ export const STRINGS: Record<Locale, UIStrings> = {
         "Display a card full-screen on your laptop to scan with your phone, or print the deck for tabletop AR.",
       printDeck: "Print All Markers",
       howToTitle: "How to Use WorldTour AR",
+      howToSubtitle: "Five quick steps to scan any marker card and stamp all 16 countries.",
       steps: [
-        "Open any marker card below on a second screen, or print the deck on paper.",
-        "Switch to the AR Camera tab and allow rear camera access.",
-        "Hold your phone steady over a card until the 3D landmark rises above it.",
-        "Tap Info & Facts to read the landmark's history and architectural details.",
-        "Pass the Trivia Challenge to slam the country stamp into your Virtual Passport!",
+        {
+          title: "Pick a Marker Card",
+          detail: "Tap any card above to display full-screen on a laptop, or print the deck on paper.",
+        },
+        {
+          title: "Enable AR Camera",
+          detail: "Open the AR Camera tab in your phone's browser (no app install needed) and allow camera access.",
+        },
+        {
+          title: "Scan the Marker",
+          detail: "Hold your phone steady over the card until the 3D architectural miniature rises above it.",
+        },
+        {
+          title: "Explore Info & Facts",
+          detail: "Tap Info & Facts to read the monument's history, scale, and hidden engineering trivia.",
+        },
+        {
+          title: "Collect 16 Stamps",
+          detail: "Pass the Trivia Challenge to slam each country stamp into your Virtual Passport!",
+        },
       ],
       teamTitle: "Development Team",
       teamSubtitle:
         "Originally created for Extended Reality Design, Informatics Engineering at Ma Chung University — re-engineered as WebAR v2.",
+      supervisorLabel: "Team Supervisor",
       openFullscreen: "Enlarge to Scan",
       closeFullscreen: "Close",
       scanPrompt: "Point your phone's AR Camera tab at this card",

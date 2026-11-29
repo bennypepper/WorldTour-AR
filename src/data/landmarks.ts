@@ -2,26 +2,52 @@ import type { Landmark } from "@/types/worldtour";
 
 export const TEAM_MEMBERS = [
   {
-    name: "Benedict Pepper",
-    role: { id: "Lead Developer & AR Engineer", en: "Lead Developer & AR Engineer" },
+    name: "Benedict Michael Pepper",
+    initials: "BP",
+    role: {
+      id: "Project Manager & Lead",
+      en: "Project Manager & Lead",
+    },
     linkedin: "https://www.linkedin.com/in/benedictpepper/",
   },
   {
+    name: "Alfond Manuel Joseph",
+    initials: "AJ",
+    role: {
+      id: "Lead Developer",
+      en: "Lead Developer",
+    },
+    linkedin: "https://www.linkedin.com/in/alfond-manuel-joseph/",
+  },
+  {
     name: "Alexandra Jennifer Matahurila",
-    role: { id: "UI/UX & Visual Assets", en: "UI/UX & Visual Assets" },
+    initials: "AM",
+    role: {
+      id: "UI/UX Designer",
+      en: "UI/UX Designer",
+    },
     linkedin: "https://www.linkedin.com/in/alexandra-jennifer-matahurila-23a402330",
   },
   {
-    name: "Lockey Irawan",
-    role: { id: "3D & Interactive Design", en: "3D & Interactive Design" },
-    linkedin: "https://www.linkedin.com/in/lockeyirawan/",
-  },
-  {
-    name: "Alfond Manuel Joseph",
-    role: { id: "Research & Documentation", en: "Research & Documentation" },
-    linkedin: "https://www.linkedin.com/in/alfond-manuel-joseph/",
+    name: "Elizabeth Anndini Shayna Putri",
+    initials: "EP",
+    role: {
+      id: "Concept & Asset Designer",
+      en: "Concept & Asset Designer",
+    },
+    linkedin: "https://www.linkedin.com/in/elizabeth-anndini-shayna-putri-4a2184343/",
   },
 ] as const;
+
+export const TEAM_SUPERVISOR = {
+  name: "Paulus Lucky Tirma Irawan, S.Kom., MT.",
+  initials: "PL",
+  role: {
+    id: "Dosen Extended Reality Design",
+    en: "Lecturer in Extended Reality Design",
+  },
+  linkedin: "https://www.linkedin.com/in/lockeyirawan/",
+} as const;
 
 /**
  * 16 Landmarks strictly ordered to match marker cards 01.jpg .. 16.jpg

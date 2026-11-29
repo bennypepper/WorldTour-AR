@@ -1,8 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Box, ExternalLink, Maximize2, Printer, X } from "lucide-react";
-import { LANDMARKS, TEAM_MEMBERS } from "@/data/landmarks";
+import {
+  Award,
+  BookOpen,
+  Box,
+  Camera,
+  ExternalLink,
+  GraduationCap,
+  Images,
+  Maximize2,
+  Printer,
+  ScanLine,
+  X,
+} from "lucide-react";
+import { LANDMARKS, TEAM_MEMBERS, TEAM_SUPERVISOR } from "@/data/landmarks";
 import { STRINGS } from "@/lib/i18n";
 import type { Landmark, Locale, PassportState } from "@/types/worldtour";
 
@@ -11,6 +23,8 @@ interface MarkersViewProps {
   passport: PassportState;
   onInspectLandmark: (slug: string) => void;
 }
+
+const STEP_ICONS = [Images, Camera, ScanLine, BookOpen, Award] as const;
 
 export function MarkersView({
   locale,
@@ -51,7 +65,7 @@ export function MarkersView({
         </button>
       </div>
 
-      {/* 16 Marker Cards Grid (Flat Hairlines, Zero Drop Shadows) */}
+      {/* 16 Marker Cards Grid */}
       <div className="print-marker-grid grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {LANDMARKS.map((landmark) => {
           const stamped = Boolean(passport.stamps[landmark.slug]);
@@ -106,56 +120,112 @@ export function MarkersView({
         })}
       </div>
 
-      {/* 5-Step How to Use Guide */}
-      <section className="no-print rounded-2xl border border-[var(--border)] bg-white p-6">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
-          {t.markers.howToTitle}
-        </h2>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {t.markers.steps.map((step, idx) => (
-            <li
-              key={idx}
-              className="rounded-xl bg-[var(--surface-tint)] p-4 text-sm leading-relaxed text-[var(--ink)]"
-            >
-              <span className="tabular-nums mb-2 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--ink)] text-xs font-bold text-white">
-                {idx + 1}
-              </span>
-              <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-                {step}
-              </p>
-            </li>
-          ))}
+      {/* High-Legibility 5-Step How to Use WorldTour AR Guide */}
+      <section className="no-print overflow-hidden rounded-2xl border border-[var(--border)] bg-white">
+        <div className="border-b border-[var(--border)] bg-[var(--ink)] px-6 py-5 text-white">
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {t.markers.howToTitle}
+          </h2>
+          <p className="mt-1 text-sm text-[#C3D7DE]">
+            {t.markers.howToSubtitle}
+          </p>
+        </div>
+
+        <ol className="grid divide-y divide-[var(--border)] sm:grid-cols-2 sm:divide-x sm:divide-y lg:grid-cols-5 lg:divide-y-0">
+          {t.markers.steps.map((step, idx) => {
+            const StepIcon = STEP_ICONS[idx] ?? Box;
+            return (
+              <li
+                key={idx}
+                className="flex flex-col bg-white p-5 transition-colors hover:bg-[#FCFBF8]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="tabular-nums inline-flex h-7 items-center justify-center rounded-full bg-[var(--brand-vermilion)] px-2.5 text-xs font-bold text-white">
+                    0{idx + 1}
+                  </span>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDF5F6] text-[var(--brand-teal)]">
+                    <StepIcon className="h-4 w-4" />
+                  </div>
+                </div>
+                <h3 className="font-display mt-4 text-base leading-snug font-bold text-[var(--ink)]">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#2C4B57]">
+                  {step.detail}
+                </p>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
-      {/* Original Ma Chung Development Team Credits */}
+      {/* Official Ma Chung Development Team & Supervisor Credits */}
       <section className="no-print rounded-2xl border border-[var(--border)] bg-white p-6">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
-          {t.markers.teamTitle}
-        </h2>
-        <p className="mt-1 max-w-2xl text-sm text-[var(--ink-muted)]">
-          {t.markers.teamSubtitle}
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col justify-between gap-2 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+              {t.markers.teamTitle}
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-[var(--ink-muted)]">
+              {t.markers.teamSubtitle}
+            </p>
+          </div>
+        </div>
+
+        {/* 4 Student Team Members */}
+        <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {TEAM_MEMBERS.map((member) => (
             <a
               key={member.name}
               href={member.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] p-4 transition-colors hover:border-[var(--ink)] hover:bg-[var(--canvas)]"
+              className="group flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[#FCFBF8] p-4 transition-colors hover:border-[var(--brand-vermilion)] hover:bg-white"
             >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[var(--ink)]">
-                  {member.name}
-                </p>
-                <p className="truncate text-xs text-[var(--ink-muted)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--brand-vermilion)]/80 bg-[var(--ink)] text-xs font-bold tracking-wide text-white">
+                {member.initials}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-1.5">
+                  <p className="text-sm leading-snug font-bold text-[var(--ink)]">
+                    {member.name}
+                  </p>
+                  <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--brand-vermilion)]" />
+                </div>
+                <p className="mt-1 text-xs font-semibold text-[var(--brand-vermilion-dark)]">
                   {member.role[locale]}
                 </p>
               </div>
-              <ExternalLink className="h-4 w-4 shrink-0 text-[var(--brand-teal)]" />
             </a>
           ))}
+        </div>
+
+        {/* Dedicated Team Supervisor Credit */}
+        <div className="mt-4">
+          <p className="mb-2 text-[11px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+            {t.markers.supervisorLabel}
+          </p>
+          <a
+            href={TEAM_SUPERVISOR.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[#F5F8F9] px-4 py-3.5 transition-colors hover:border-[var(--ink)] hover:bg-white sm:max-w-lg"
+          >
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white">
+                <GraduationCap className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-[var(--ink)]">
+                  {TEAM_SUPERVISOR.name}
+                </p>
+                <p className="text-xs font-semibold text-[var(--brand-teal)]">
+                  {TEAM_SUPERVISOR.role[locale]}
+                </p>
+              </div>
+            </div>
+            <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]" />
+          </a>
         </div>
       </section>
 
