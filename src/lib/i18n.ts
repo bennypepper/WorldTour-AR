@@ -105,6 +105,11 @@ export interface UIStrings {
   certificate: {
     title: string;
     subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    editionLabel: string;
+    editionIvory: string;
+    editionMidnight: string;
     downloadPng: string;
     share: string;
     close: string;
@@ -249,12 +254,17 @@ export const STRINGS: Record<Locale, UIStrings> = {
     certificate: {
       title: "Sertifikat Global Explorer",
       subtitle: "Bukti penyelesaian ekspedisi 16 landmark bersejarah dunia",
-      downloadPng: "Unduh PNG",
+      nameLabel: "Nama di Sertifikat",
+      namePlaceholder: "Ketik nama lengkapmu...",
+      editionLabel: "Edisi Kertas",
+      editionIvory: "Perkamen Klasik",
+      editionMidnight: "Paspor Midnight",
+      downloadPng: "Unduh PNG (HD)",
       share: "Bagikan",
       close: "Tutup",
       officialSeal: "RESMI",
       progressSeal: "PROGRES",
-      incompleteNote: (c) => `Pratinjau progres saat ini (${c}/16 cap). Selesaikan semua 16 cap untuk stempel resmi.`,
+      incompleteNote: (c) => `Pratinjau progres saat ini (${c}/16 cap). Selesaikan semua 16 cap untuk stempel emas resmi.`,
     },
     markers: {
       title: "Dek 16 Kartu Marker",
@@ -398,12 +408,17 @@ export const STRINGS: Record<Locale, UIStrings> = {
     certificate: {
       title: "Global Explorer Certificate",
       subtitle: "Awarded for completing the 16 World Landmarks expedition",
-      downloadPng: "Download PNG",
+      nameLabel: "Name on Certificate",
+      namePlaceholder: "Enter your full name...",
+      editionLabel: "Paper Edition",
+      editionIvory: "Ivory Parchment",
+      editionMidnight: "Midnight Passport",
+      downloadPng: "Download HD PNG",
       share: "Share",
       close: "Close",
       officialSeal: "OFFICIAL",
       progressSeal: "PROGRESS",
-      incompleteNote: (c) => `Live progress preview (${c}/16 stamps). Collect all 16 stamps for the completed seal.`,
+      incompleteNote: (c) => `Live progress preview (${c}/16 stamps). Collect all 16 stamps for the official gold seal.`,
     },
     markers: {
       title: "16 Marker Cards Deck",

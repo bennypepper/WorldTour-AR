@@ -622,6 +622,12 @@ export function WorldTourApp() {
         <CertificateModal
           state={passport}
           locale={locale}
+          onNameChange={(name) =>
+            setPassport((prev) => ({
+              ...prev,
+              explorerName: sanitizeExplorerName(name),
+            }))
+          }
           onClose={() => setCertificateOpen(false)}
         />
       )}
