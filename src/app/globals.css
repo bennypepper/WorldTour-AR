@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #faf8f4;
+  --surface: #ffffff;
+  --surface-tint: #f2efe9;
+  --ink: #0e3a4a;
+  --ink-muted: #526b75;
+  --border: #e3dfd6;
+  --brand-vermilion: #ee4d2d;
+  --brand-vermilion-dark: #d43d1f;
+  --brand-teal: #2d7d8a;
+  --passport-navy: #0e3a4a;
+  --passport-gold: #c89b3c;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tactile ink-stamp slam animation (PRD §7.1: 0 -> 1.2 -> 1.0 EaseOutElastic) */
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-18deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-4deg);
+  }
+  78% {
+    transform: scale(1.08) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-5deg);
+  }
+}
+
+.animate-stamp-slam {
+  animation: stampSlam 0.62s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-wrong-shake {
+  animation: wrongShake 0.32s ease-in-out;
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 1;
+    transform: translateY(-16px) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120px) rotate(320deg);
+  }
+}
+
+.animate-confetti {
+  animation: confettiDrop 1.3s ease-out forwards;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+.animate-cta-pulse {
+  animation: pulseSoft 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp-slam,
+  .animate-wrong-shake,
+  .animate-confetti,
+  .animate-cta-pulse {
+    animation: none !important;
+  }
+}
+
+/* Clean print stylesheet for 16-Marker Card Deck */
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-marker-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16mm !important;
+  }
+  .print-marker-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    border: 1px dashed #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}
