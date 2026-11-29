@@ -278,7 +278,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "arch",
-        position: [0, 0.36, 0.42],
+        position: [0, 0.42, 0.48],
         title: { id: "Pelengkung Dasar Dekoratif", en: "Decorative Base Arches" },
         detail: {
           id: "Empat kaki menara membentuk lengkungan raksasa yang menopang bobot 7.300 ton besi tempa.",
@@ -287,7 +287,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "deck2",
-        position: [0.18, 1.08, 0.18],
+        position: [0.22, 1.18, 0.22],
         title: { id: "Dek Observasi Kedua", en: "Second Observation Deck" },
         detail: {
           id: "Berada di ketinggian 115 meter dengan panorama 360 derajat Sungai Seine dan Louvre.",
@@ -296,7 +296,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "beacon",
-        position: [0, 2.22, 0],
+        position: [0, 2.74, 0],
         title: { id: "Antena & Kilau Malam", en: "Broadcast Spire & Sparkle" },
         detail: {
           id: "20.000 lampu kilau menyala setiap awal jam di malam hari, dan antenanya menyelamatkan menara dari pembongkaran.",

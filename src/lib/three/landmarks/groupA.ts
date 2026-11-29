@@ -521,179 +521,179 @@ export function buildBigBen(): BuiltLandmark {
 
 /**
  * 03 — EIFFEL TOWER (Paris, France)
- * Upgraded Procedural: full lower+upper lattice X-truss bracing, open truss-frame observation decks, twinkling night lights.
+ * HYBRID: Optimized Draco+WebP `eiffel-tower.glb` (296 KB, authentic lattice silhouette & arches)
+ * mounted atop a manicured Champ de Mars Parisian plaza with gravel cross-paths, garden trees,
+ * warm brass lamps, golden night facade illumination, and iconic hourly twinkling sparkles.
  */
 export function buildEiffelTower(): BuiltLandmark {
   const group = new THREE.Group();
   const nightMats: NightMatEntry[] = [];
+  let currentMode: LightingMode = "day";
+
+  const TOWER_BASE_Y = 0.046;
+  const TOWER_HEIGHT = 2.75;
 
   const { group: plinth } = createDioramaPlinth({
-    topColor: 0x739c68,
+    topColor: 0x6f9662,
     rimColor: 0x3b2c2a,
   });
   group.add(plinth);
 
-  const pathMat = new THREE.MeshStandardMaterial({ color: 0xe6d9c3, roughness: 0.9 });
-  const pathA = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.025, 0.34), pathMat);
-  pathA.position.y = 0.024;
+  const gravelMat = new THREE.MeshStandardMaterial({ color: 0xe6d9c3, roughness: 0.9 });
+  const trimStoneMat = new THREE.MeshStandardMaterial({ color: 0xd4c3a8, roughness: 0.85 });
+
+  // Central Champ de Mars gravel esplanade beneath the four piers (footprint ~1.19 x 1.19)
+  const centerPad = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.024, 1.32), trimStoneMat);
+  centerPad.position.y = 0.032;
+  centerPad.receiveShadow = true;
+  group.add(centerPad);
+
+  const pathA = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.022, 0.34), gravelMat);
+  pathA.position.y = 0.028;
+  pathA.receiveShadow = true;
   group.add(pathA);
-  const pathB = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 2.05), pathMat);
-  pathB.position.y = 0.024;
+
+  const pathB = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.022, 2.14), gravelMat);
+  pathB.position.y = 0.028;
+  pathB.receiveShadow = true;
   group.add(pathB);
 
-  const ironMat = new THREE.MeshStandardMaterial({
-    color: 0x99735a,
-    roughness: 0.48,
-    metalness: 0.56,
+  // Warm golden Champ de Mars lamp globes around outer esplanade corners
+  const ironLampMat = new THREE.MeshStandardMaterial({
+    color: 0x262a2e,
+    roughness: 0.45,
+    metalness: 0.6,
   });
-  const darkIronMat = new THREE.MeshStandardMaterial({
-    color: 0x6b4d3c,
-    roughness: 0.55,
-    metalness: 0.5,
+  const lampGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfff0c8,
+    emissive: new THREE.Color(0xffc966),
+    emissiveIntensity: 0.18,
+    roughness: 0.2,
+  });
+  nightMats.push({
+    material: lampGlowMat,
+    dayIntensity: 0.18,
+    sunsetIntensity: 0.95,
+    nightIntensity: 2.2,
   });
 
-  const addStrut = (
-    p1: THREE.Vector3,
-    p2: THREE.Vector3,
-    r1: number,
-    r2: number,
-    mat: THREE.Material = ironMat
-  ) => {
-    const dir = new THREE.Vector3().subVectors(p2, p1);
-    const len = dir.length();
-    const geo = new THREE.CylinderGeometry(r2, r1, len, 6);
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-    mesh.castShadow = true;
-    group.add(mesh);
-  };
-
-  // Smooth multi-station parabolic leg curve
-  const levels = [
-    { y: 0.04, half: 0.52, thick: 0.052 },
-    { y: 0.32, half: 0.41, thick: 0.044 },
-    { y: 0.54, half: 0.32, thick: 0.038 },
-    { y: 1.04, half: 0.18, thick: 0.03 },
-    { y: 1.5, half: 0.105, thick: 0.024 },
-    { y: 1.94, half: 0.064, thick: 0.02 },
-  ];
-
-  const corners = [
-    [1, 1],
-    [-1, 1],
-    [-1, -1],
-    [1, -1],
-  ];
-
-  for (let l = 0; l < levels.length - 1; l++) {
-    const a = levels[l];
-    const b = levels[l + 1];
-    for (let c = 0; c < 4; c++) {
-      const [sx, sz] = corners[c];
-      const p1 = new THREE.Vector3(sx * a.half, a.y, sz * a.half);
-      const p2 = new THREE.Vector3(sx * b.half, b.y, sz * b.half);
-      addStrut(p1, p2, a.thick, b.thick, ironMat);
-
-      // Diagonal X-truss lattice across ALL upper & mid segments (incl. lower piers)
-      if (l >= 1) {
-        const [nx, nz] = corners[(c + 1) % 4];
-        const q1 = new THREE.Vector3(nx * a.half, a.y, nz * a.half);
-        const q2 = new THREE.Vector3(nx * b.half, b.y, nz * b.half);
-        addStrut(p1, q2, 0.011, 0.011, darkIronMat);
-        addStrut(q1, p2, 0.011, 0.011, darkIronMat);
-      }
-    }
+  for (const [lx, lz] of [
+    [0.72, 0.72],
+    [-0.72, 0.72],
+    [0.72, -0.72],
+    [-0.72, -0.72],
+  ] as const) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.014, 0.15, 6), ironLampMat);
+    post.position.set(lx, 0.115, lz);
+    group.add(post);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), lampGlowMat);
+    globe.position.set(lx, 0.2, lz);
+    group.add(globe);
   }
 
-  // 4 Decorative Base Arches
-  for (let side = 0; side < 4; side++) {
-    const arch = new THREE.Mesh(
-      new THREE.TorusGeometry(0.32, 0.024, 8, 24, Math.PI),
-      darkIronMat
-    );
-    const angle = (side * Math.PI) / 2;
-    arch.rotation.y = angle;
-    arch.position.set(Math.sin(angle) * 0.4, 0.14, Math.cos(angle) * 0.4);
-    group.add(arch);
-  }
-
-  // Open Frame Observation Decks (4 hollow gallery beams instead of opaque dark slabs)
-  const addOpenDeck = (y: number, span: number, h: number, thick: number) => {
-    const half = span / 2;
-    const beamX = new THREE.BoxGeometry(span, h, thick);
-    const beamZ = new THREE.BoxGeometry(thick, h, span);
-    for (const s of [-1, 1]) {
-      const bx = new THREE.Mesh(beamX, darkIronMat);
-      bx.position.set(0, y, s * half);
-      bx.castShadow = true;
-      group.add(bx);
-      const bz = new THREE.Mesh(beamZ, darkIronMat);
-      bz.position.set(s * half, y, 0);
-      bz.castShadow = true;
-      group.add(bz);
-    }
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(span * 0.92, 0.02, span * 0.92), ironMat);
-    floor.position.y = y - h * 0.35;
-    group.add(floor);
-  };
-
-  addOpenDeck(0.55, 0.72, 0.075, 0.055);
-  addOpenDeck(1.05, 0.44, 0.065, 0.045);
-  addOpenDeck(1.96, 0.2, 0.075, 0.032);
-
-  const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.072, 0.11, 12), ironMat);
-  cupola.position.y = 2.05;
-  group.add(cupola);
-
-  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.02, 0.28, 8), ironMat);
-  spire.position.y = 2.24;
-  group.add(spire);
-
+  // Twinkling Parisian night sparkles positioned cleanly along the tower taper
   const glowMat = new THREE.MeshStandardMaterial({
-    color: 0xffd27d,
-    emissive: new THREE.Color(0xffb84d),
+    color: 0xffe29c,
+    emissive: new THREE.Color(0xffbd4a),
     emissiveIntensity: 0.0,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.92,
   });
   nightMats.push({
     material: glowMat,
     dayIntensity: 0.0,
-    sunsetIntensity: 0.65,
-    nightIntensity: 2.2,
+    sunsetIntensity: 0.7,
+    nightIntensity: 2.3,
   });
 
   const sparkleMeshes: THREE.Mesh[] = [];
-  const sparkleGeo = new THREE.SphereGeometry(0.014, 6, 6);
+  const sparkleGeo = new THREE.SphereGeometry(0.015, 6, 6);
   for (let i = 0; i < 24; i++) {
     const t = (i + 0.5) / 24;
-    const y = 0.16 + t * 1.78;
-    const r = 0.45 * (1 - t) * (1 - t * 0.45) + 0.07;
+    const y = TOWER_BASE_Y + 0.18 + t * (TOWER_HEIGHT * 0.78);
+    const r = 0.5 * (1 - t) * (1 - t * 0.52) + 0.065;
     const ang = i * 2.39996;
     const sp = new THREE.Mesh(sparkleGeo, glowMat);
     sp.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
+    sp.visible = false;
     group.add(sp);
     sparkleMeshes.push(sp);
   }
 
-  for (const [x, z] of [
-    [0.78, 0.72],
-    [-0.78, 0.72],
-    [0.78, -0.72],
-    [-0.78, -0.72],
-  ]) {
-    const t = createMiniTree("round", 0.8);
-    t.position.set(x, 0.02, z);
+  // Warm golden night floodlights illuminating the wrought-iron lattice
+  const uplightA = new THREE.PointLight(0xffcb70, 0, 4.4, 1.35);
+  uplightA.position.set(0.56, 0.9, 0.56);
+  group.add(uplightA);
+
+  const uplightB = new THREE.PointLight(0xffd78c, 0, 3.8, 1.4);
+  uplightB.position.set(-0.48, 1.85, -0.48);
+  group.add(uplightB);
+
+  // Mount optimized Draco+WebP Eiffel Tower .glb (296 KB)
+  const mounted = mountNormalizedGlb({
+    url: "/models/eiffel-tower.glb",
+    parent: group,
+    targetHeight: TOWER_HEIGHT,
+    baseY: TOWER_BASE_Y,
+    roughnessFloor: 0.44,
+    metalnessCeil: 0.55,
+    onMeshLoaded: (wrapper) => {
+      wrapper.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+          const name = (mat.name || "").toLowerCase();
+          if (name.includes("concrete")) {
+            mat.emissive.setHex(0xffe1a8);
+            nightMats.push({
+              material: mat,
+              dayIntensity: 0.0,
+              sunsetIntensity: 0.12,
+              nightIntensity: 0.28,
+            });
+          } else {
+            // Iconic Eiffel warm bronze-iron hue + Parisian golden night floodlit glow
+            mat.color.lerp(new THREE.Color(0x9b7a5e), 0.35);
+            mat.emissive.setHex(0xffc966);
+            nightMats.push({
+              material: mat,
+              dayIntensity: 0.0,
+              sunsetIntensity: 0.24,
+              nightIntensity: 0.62,
+            });
+          }
+        }
+      });
+      applyNightMaterials(nightMats, currentMode);
+    },
+  });
+
+  // Manicured Champ de Mars trees placed cleanly outside the central esplanade
+  for (const [x, z, s] of [
+    [0.92, 0.52, 0.76],
+    [-0.92, 0.52, 0.74],
+    [0.92, -0.52, 0.74],
+    [-0.92, -0.52, 0.78],
+    [0.52, 0.92, 0.72],
+    [-0.52, 0.92, 0.74],
+    [0.52, -0.92, 0.72],
+    [-0.52, -0.92, 0.72],
+  ] as const) {
+    const t = createMiniTree("round", s);
+    t.position.set(x, 0.025, z);
     group.add(t);
   }
 
   return {
     group,
     setLighting: (mode) => {
+      currentMode = mode;
       applyNightMaterials(nightMats, mode);
       const visible = mode !== "day";
       for (const s of sparkleMeshes) s.visible = visible;
+      uplightA.intensity = mode === "night" ? 3.0 : mode === "sunset" ? 1.3 : 0;
+      uplightB.intensity = mode === "night" ? 2.2 : mode === "sunset" ? 0.8 : 0;
     },
     update: (elapsed, mode) => {
       if (mode === "day") return;
@@ -702,16 +702,23 @@ export function buildEiffelTower(): BuiltLandmark {
         s.scale.setScalar(twinkle);
       });
     },
-    dispose: () => disposeGroup(group),
+    dispose: () => {
+      mounted.cancel();
+      disposeGroup(group);
+    },
   };
 }
 
 /**
  * 04 — CHRIST THE REDEEMER (Rio de Janeiro, Brazil)
- * HYBRID: Optimized sculpted Draco+WebP `christ-the-redeemer.glb` (68 KB!) mounted atop custom Corcovado peak + Tijuca jungle + clouds.
+ * HYBRID: Optimized sculpted Draco+WebP `christ-the-redeemer.glb` (66 KB) mounted cleanly on a
+ * solid truncated Mount Corcovado granite peak (zero floating overhang!) with stepped stone summit
+ * terrace, balustrade parapet, Tijuca tropical rainforest, drifting clouds, and night floodlights.
  */
 export function buildChristTheRedeemer(): BuiltLandmark {
   const group = new THREE.Group();
+  const nightMats: NightMatEntry[] = [];
+  let currentMode: LightingMode = "day";
 
   const { group: plinth } = createDioramaPlinth({
     topColor: 0x3b6e44,
@@ -719,40 +726,113 @@ export function buildChristTheRedeemer(): BuiltLandmark {
   });
   group.add(plinth);
 
-  // Sculpted Mount Corcovado craggy granite peak
+  // Solid truncated granite Mount Corcovado peak (top radius 0.55 > terrace bottom 0.47 = ZERO overhang!)
   const peakMat = new THREE.MeshStandardMaterial({
     color: 0x6f7976,
     roughness: 0.9,
     flatShading: true,
   });
-  const peak = new THREE.Mesh(new THREE.ConeGeometry(1.04, 0.64, 10), peakMat);
-  peak.position.y = 0.33;
-  peak.castShadow = true;
-  peak.receiveShadow = true;
-  group.add(peak);
+  const peakDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x5c6663,
+    roughness: 0.92,
+    flatShading: true,
+  });
+
+  const mainPeak = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.96, 0.54, 12), peakMat);
+  mainPeak.position.y = 0.29; // base y=0.02, solid flat summit plateau y=0.56 (radius 0.54)
+  mainPeak.castShadow = true;
+  mainPeak.receiveShadow = true;
+  group.add(mainPeak);
+
+  // Sculpted granite buttress outcrops around the lower slopes for organic Corcovado profile
+  for (const [angle, dist, rTop, rBot, h] of [
+    [0.45, 0.48, 0.14, 0.36, 0.38],
+    [1.75, 0.46, 0.16, 0.38, 0.34],
+    [3.05, 0.50, 0.14, 0.35, 0.36],
+    [4.45, 0.48, 0.15, 0.37, 0.33],
+    [5.60, 0.46, 0.14, 0.34, 0.32],
+  ] as const) {
+    const crag = new THREE.Mesh(
+      new THREE.CylinderGeometry(rTop, rBot, h, 7),
+      peakDarkMat
+    );
+    crag.position.set(Math.cos(angle) * dist, 0.02 + h * 0.5, Math.sin(angle) * dist);
+    crag.rotation.y = angle;
+    crag.castShadow = true;
+    crag.receiveShadow = true;
+    group.add(crag);
+  }
+
+  // Properly seated Corcovado stone viewing deck (bottom r=0.47 sits squarely inside granite plateau r=0.54!)
+  const terraceStoneMat = new THREE.MeshStandardMaterial({ color: 0xc9c2b6, roughness: 0.8 });
+  const parapetMat = new THREE.MeshStandardMaterial({ color: 0xdad4c8, roughness: 0.76 });
 
   const terrace = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.46, 0.54, 0.12, 16),
-    new THREE.MeshStandardMaterial({ color: 0xc2bcb0, roughness: 0.82 })
+    new THREE.CylinderGeometry(0.41, 0.47, 0.1, 20),
+    terraceStoneMat
   );
-  terrace.position.y = 0.62;
+  terrace.position.y = 0.59; // y=0.54..0.64, embedded 0.02 into peak top y=0.56
+  terrace.castShadow = true;
   terrace.receiveShadow = true;
   group.add(terrace);
 
-  // Mount optimized sculpted Christ the Redeemer .glb (68 KB Draco + WebP)
+  // Crisp stone parapet rim around the observation deck
+  const parapet = new THREE.Mesh(new THREE.TorusGeometry(0.405, 0.015, 8, 28), parapetMat);
+  parapet.rotation.x = Math.PI / 2;
+  parapet.position.y = 0.648;
+  group.add(parapet);
+
+  // Stepped stone entrance stairway projecting cleanly along the +Z granite slope up to the viewing deck
+  for (let s = 0; s < 5; s++) {
+    const step = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22 - s * 0.01, 0.06, 0.14),
+      terraceStoneMat
+    );
+    step.position.set(0, 0.33 + s * 0.062, 0.74 - s * 0.068);
+    step.castShadow = true;
+    step.receiveShadow = true;
+    group.add(step);
+  }
+
+  // Warm Rio de Janeiro night floodlights on the statue
+  const statueUplight = new THREE.PointLight(0xffe1a6, 0, 3.8, 1.4);
+  statueUplight.position.set(0.38, 1.15, 0.52);
+  group.add(statueUplight);
+
+  // Mount optimized sculpted Christ the Redeemer .glb (66 KB Draco + WebP)
   const mounted = mountNormalizedGlb({
     url: "/models/christ-the-redeemer.glb",
     parent: group,
-    targetHeight: 1.32,
-    baseY: 0.67,
+    targetHeight: 1.34,
+    baseY: 0.635,
     roughnessFloor: 0.55,
+    onMeshLoaded: (wrapper) => {
+      wrapper.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+          mat.emissive.setHex(0xffe3b3);
+          if (mat.map && !mat.emissiveMap) mat.emissiveMap = mat.map;
+          nightMats.push({
+            material: mat,
+            dayIntensity: 0.0,
+            sunsetIntensity: 0.18,
+            nightIntensity: 0.45,
+          });
+        }
+      });
+      applyNightMaterials(nightMats, currentMode);
+    },
   });
 
-  // Lush Tijuca tropical trees around the slope
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    const t = createMiniTree("round", 0.78 + (i % 3) * 0.14);
-    t.position.set(Math.cos(a) * 0.88, 0.06 + (i % 2) * 0.07, Math.sin(a) * 0.88);
+  // Lush Tijuca tropical trees standing cleanly on the outer jungle base (outside granite mountain foot)
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.16;
+    const distFromFront = Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2)));
+    if (distFromFront < 0.28) continue;
+    const t = createMiniTree("round", 0.72 + (i % 3) * 0.14);
+    t.position.set(Math.cos(a) * 1.05, 0.025, Math.sin(a) * 1.05);
     group.add(t);
   }
 
@@ -775,14 +855,18 @@ export function buildChristTheRedeemer(): BuiltLandmark {
       s.position.set((k - 1) * 0.075, k === 1 ? 0.02 : 0, 0);
       puff.add(s);
     }
-    puff.position.set(Math.cos(angle) * 0.88, 1.05 + c * 0.2, Math.sin(angle) * 0.88);
+    puff.position.set(Math.cos(angle) * 0.88, 1.08 + c * 0.2, Math.sin(angle) * 0.88);
     cloudGroup.add(puff);
   }
   group.add(cloudGroup);
 
   return {
     group,
-    setLighting: () => {},
+    setLighting: (mode) => {
+      currentMode = mode;
+      applyNightMaterials(nightMats, mode);
+      statueUplight.intensity = mode === "night" ? 2.8 : mode === "sunset" ? 1.1 : 0;
+    },
     update: (elapsed) => {
       cloudGroup.rotation.y = elapsed * 0.12;
     },
