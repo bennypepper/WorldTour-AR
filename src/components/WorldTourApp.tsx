@@ -13,7 +13,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  ExternalLink,
   Globe2,
+  GraduationCap,
+  HelpCircle,
   Images,
   MapPin,
   Ruler,
@@ -21,7 +24,12 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { LANDMARKS, getLandmarkBySlug } from "@/data/landmarks";
+import {
+  LANDMARKS,
+  TEAM_MEMBERS,
+  TEAM_SUPERVISOR,
+  getLandmarkBySlug,
+} from "@/data/landmarks";
 import { STRINGS } from "@/lib/i18n";
 import {
   createEmptyPassportState,
@@ -37,6 +45,7 @@ import { PassportView } from "@/components/PassportView";
 import { MarkersView } from "@/components/MarkersView";
 import { TriviaModal } from "@/components/TriviaModal";
 import { CertificateModal } from "@/components/CertificateModal";
+import { GuideModal } from "@/components/GuideModal";
 import type {
   ActiveTab,
   Landmark,
@@ -92,6 +101,7 @@ export function WorldTourApp() {
 
   const [triviaLandmark, setTriviaLandmark] = useState<Landmark | null>(null);
   const [certificateOpen, setCertificateOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -275,6 +285,20 @@ export function WorldTourApp() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => {
+                soundscape.play("tapSoft");
+                setGuideOpen(true);
+              }}
+              aria-label={t.markers.howToTitle}
+              title={t.markers.howToTitle}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-2.5 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-[var(--brand-vermilion)]" />
+              <span className="hidden sm:inline">{t.nav.guide}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => handleTabChange("passport")}
               className="tabular-nums hidden items-center gap-1.5 rounded-full border border-[#DFD6C3] bg-[#FFFDF8] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--passport-gold)] md:inline-flex"
               title={t.nav.passport}
@@ -316,7 +340,7 @@ export function WorldTourApp() {
       </header>
 
       {/* Main Content Stage */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-5 md:pb-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-5">
         {activeTab === "explore" && (
           <div className="space-y-4">
             {/* Unified Equal-Height Split Workbench (Zero Dead Space, Zero Muddy Drop Shadows) */}
@@ -610,6 +634,7 @@ export function WorldTourApp() {
               handleTabChange("explore");
             }}
             onOpenMarkers={() => handleTabChange("markers")}
+            onOpenGuide={() => setGuideOpen(true)}
           />
         )}
 
@@ -645,9 +670,104 @@ export function WorldTourApp() {
               setActiveHotspotId(null);
               handleTabChange("explore");
             }}
+            onOpenGuide={() => setGuideOpen(true)}
           />
         )}
       </main>
+
+      {/* Clean Persistent Credits & Team Footer */}
+      <footer className="no-print mt-10 border-t border-[var(--border)] bg-white pb-24 md:pb-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo.png"
+                alt="WorldTour AR"
+                className="h-9 w-9 shrink-0 object-contain"
+              />
+              <div>
+                <p className="font-display text-lg leading-none font-bold tracking-tight text-[var(--ink)]">
+                  World<span className="text-[var(--brand-vermilion)]">Tour</span> AR
+                </p>
+                <p className="mt-1 max-w-xl text-xs text-[var(--ink-muted)]">
+                  {t.markers.teamSubtitle}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundscape.play("tapSoft");
+                setGuideOpen(true);
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[var(--border)] bg-[var(--canvas)] px-3.5 py-2 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--ink)] sm:self-auto"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-[var(--brand-vermilion)]" />
+              {t.markers.howToTitle}
+            </button>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[2.2fr_1fr] lg:items-start">
+            <div>
+              <p className="mb-3 text-[11px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+                {t.markers.teamTitle}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {TEAM_MEMBERS.map((member) => (
+                  <a
+                    key={member.name}
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[#FCFBF8] px-3.5 py-3 transition-colors hover:border-[var(--brand-vermilion)] hover:bg-white"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[var(--brand-vermilion)]/75 bg-[var(--ink)] text-xs font-bold text-white">
+                      {member.initials}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-[var(--ink)]">
+                        {member.name}
+                      </p>
+                      <p className="truncate text-xs font-semibold text-[var(--brand-vermilion-dark)]">
+                        {member.role[locale]}
+                      </p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--brand-vermilion)]" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-3 text-[11px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+                {t.markers.supervisorLabel}
+              </p>
+              <a
+                href={TEAM_SUPERVISOR.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[#F5F8F9] px-4 py-3.5 transition-colors hover:border-[var(--ink)] hover:bg-white"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white">
+                    <GraduationCap className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm leading-snug font-bold text-[var(--ink)]">
+                      {TEAM_SUPERVISOR.name}
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-[var(--brand-teal)]">
+                      {TEAM_SUPERVISOR.role[locale]}
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
 
       {/* Mobile Bottom Tab Bar with iOS Safe-Area Inset */}
       <nav
@@ -720,6 +840,16 @@ export function WorldTourApp() {
             }))
           }
           onClose={() => setCertificateOpen(false)}
+        />
+      )}
+
+      {/* Global How to Use Guide Modal */}
+      {guideOpen && (
+        <GuideModal
+          locale={locale}
+          onClose={() => setGuideOpen(false)}
+          onOpenMarkers={() => handleTabChange("markers")}
+          onOpenAR={() => handleTabChange("ar")}
         />
       )}
     </div>

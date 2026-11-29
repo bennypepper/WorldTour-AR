@@ -10,6 +10,7 @@ import {
   Camera,
   CameraOff,
   CheckCircle2,
+  HelpCircle,
   Images,
   Loader2,
   Moon,
@@ -62,6 +63,7 @@ interface ARCameraViewProps {
   onOpenTrivia: (landmark: Landmark) => void;
   onSwitchTo3D: (slug?: string) => void;
   onOpenMarkers: () => void;
+  onOpenGuide?: () => void;
 }
 
 type ARStatus =
@@ -89,6 +91,7 @@ export function ARCameraView({
   onOpenTrivia,
   onSwitchTo3D,
   onOpenMarkers,
+  onOpenGuide,
 }: ARCameraViewProps) {
   const t = STRINGS[locale];
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -681,14 +684,26 @@ export function ARCameraView({
                 {t.ar.openMarkers}
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onSwitchTo3D()}
-              className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7AD3E0] hover:underline"
-            >
-              <Box className="h-3.5 w-3.5" />
-              {t.ar.switchTo3D}
-            </button>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  onClick={onOpenGuide}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white hover:underline"
+                >
+                  <HelpCircle className="h-3.5 w-3.5 text-[#F69B84]" />
+                  {t.markers.howToTitle}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onSwitchTo3D()}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7AD3E0] hover:underline"
+              >
+                <Box className="h-3.5 w-3.5" />
+                {t.ar.switchTo3D}
+              </button>
+            </div>
           </div>
         )}
 

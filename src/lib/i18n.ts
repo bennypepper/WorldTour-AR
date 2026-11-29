@@ -9,6 +9,7 @@ export interface UIStrings {
     ar: string;
     passport: string;
     markers: string;
+    guide: string;
   };
   continents: Record<Continent | "all", string>;
   lighting: {
@@ -148,6 +149,7 @@ export const STRINGS: Record<Locale, UIStrings> = {
       ar: "Kamera AR",
       passport: "Paspor",
       markers: "Kartu Marker",
+      guide: "Panduan",
     },
     continents: {
       all: "Semua",
@@ -278,7 +280,7 @@ export const STRINGS: Record<Locale, UIStrings> = {
       steps: [
         {
           title: "Siapkan Kartu Marker",
-          detail: "Ketuk kartu di atas untuk layar penuh di laptop, atau cetak dek marker di kertas.",
+          detail: "Buka tab Kartu Marker untuk layar penuh di laptop, atau cetak dek marker di kertas.",
         },
         {
           title: "Buka Kamera AR",
@@ -319,6 +321,7 @@ export const STRINGS: Record<Locale, UIStrings> = {
       ar: "AR Camera",
       passport: "Passport",
       markers: "Marker Deck",
+      guide: "Guide",
     },
     continents: {
       all: "All",
@@ -449,7 +452,7 @@ export const STRINGS: Record<Locale, UIStrings> = {
       steps: [
         {
           title: "Pick a Marker Card",
-          detail: "Tap any card above to display full-screen on a laptop, or print the deck on paper.",
+          detail: "Open the Marker Deck tab to display a card full-screen on a laptop, or print the deck on paper.",
         },
         {
           title: "Enable AR Camera",
