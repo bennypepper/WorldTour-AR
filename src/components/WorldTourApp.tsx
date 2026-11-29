@@ -3,13 +3,21 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Award,
   BookMarked,
   Box,
+  Calendar,
   Camera,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Compass,
+  Globe2,
   Images,
+  MapPin,
+  Ruler,
+  ShieldCheck,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -64,7 +72,6 @@ function shouldShowNativeName(name: string, nativeName?: string): boolean {
   const a = name.toLowerCase().replace(/[^a-z0-9]/g, "");
   const b = nativeName.toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!b || a === b) return false;
-  // Suppress near-duplicate spelling variants (e.g. "Pura Ulun Danu Beratan" vs "Bratan")
   if (a.includes(b) || b.includes(a)) return false;
   if (a.startsWith(b.slice(0, 10)) && Math.abs(a.length - b.length) <= 2) {
     return false;
@@ -111,7 +118,6 @@ export function WorldTourApp() {
     savePassportState(passport);
   }, [passport, hydrated]);
 
-  // Keep <html lang> synced & persist locale preference
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = locale;
@@ -217,9 +223,9 @@ export function WorldTourApp() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--canvas)] text-[var(--ink)]">
-      {/* Crisp Flat Architectural Top Header */}
-      <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:h-15 sm:px-6">
+      {/* Crisp Tactile App Top Header */}
+      <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--canvas)]/94 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <button
             type="button"
             onClick={() => handleTabChange("explore")}
@@ -230,47 +236,50 @@ export function WorldTourApp() {
               alt="WorldTour AR"
               className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
             />
-            <span className="font-display text-[22px] leading-none font-bold tracking-tight text-[var(--ink)] sm:text-[24px]">
-              World<span className="text-[var(--brand-vermilion)]">Tour</span> AR
-            </span>
+            <div>
+              <span className="font-display block text-[21px] leading-none font-bold tracking-tight text-[var(--ink)] sm:text-[23px]">
+                World<span className="text-[var(--brand-vermilion)]">Tour</span> AR
+              </span>
+              <span className="hidden text-[11px] font-medium text-[var(--ink-muted)] sm:block">
+                {t.appTagline}
+              </span>
+            </div>
           </button>
 
-          {/* Clean Underline Desktop Navigation (Zero Pill-Wrapper or Leading Icon Clutter) */}
+          {/* Tactile Segmented Mode Switcher (Deep Petrol Active Capsule + Icons, Zero Drop Shadow) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden h-full items-center gap-7 md:flex"
+            className="hidden items-center gap-1 rounded-full border border-[var(--border)] bg-white p-1 md:flex"
           >
-            {navItems.map(({ id, label }) => {
+            {navItems.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => handleTabChange(id)}
-                  className={`relative flex h-full items-center text-sm font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     active
-                      ? "text-[var(--ink)]"
-                      : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                      ? "bg-[var(--ink)] text-white"
+                      : "text-[var(--ink-muted)] hover:bg-[var(--canvas)] hover:text-[var(--ink)]"
                   }`}
                 >
+                  <Icon className="h-4 w-4" />
                   <span>{label}</span>
-                  {active && (
-                    <span className="absolute right-0 bottom-0 left-0 h-[2.5px] bg-[var(--brand-vermilion)]" />
-                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Clean Utility Cluster */}
+          {/* Inviting Utility Controls */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => handleTabChange("passport")}
-              className="tabular-nums hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--ink)] md:inline-flex"
+              className="tabular-nums hidden items-center gap-1.5 rounded-full border border-[#DFD6C3] bg-[#FFFDF8] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--passport-gold)] md:inline-flex"
               title={t.nav.passport}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-vermilion)]" />
+              <Award className="h-3.5 w-3.5 text-[var(--brand-vermilion)]" />
               <span>
                 {stats.collected}/{stats.total}
               </span>
@@ -281,12 +290,12 @@ export function WorldTourApp() {
               onClick={handleToggleMute}
               aria-label={muted ? t.audio.unmute : t.audio.mute}
               title={muted ? t.audio.unmute : t.audio.mute}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-white text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-white text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
             >
               {muted ? (
                 <VolumeX className="h-4 w-4 text-[var(--ink-muted)]" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[var(--ink)]" />
+                <Volume2 className="h-4 w-4 text-[var(--brand-teal)]" />
               )}
             </button>
 
@@ -297,9 +306,10 @@ export function WorldTourApp() {
                 setLocale((prev) => (prev === "id" ? "en" : "id"));
               }}
               aria-label={t.switchLanguage}
-              className="flex h-8 items-center rounded-lg border border-[var(--border)] bg-white px-2.5 text-xs font-bold tracking-wide text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-2.5 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
             >
-              {locale.toUpperCase()}
+              <Globe2 className="h-3.5 w-3.5 text-[var(--brand-teal)]" />
+              <span>{locale.toUpperCase()}</span>
             </button>
           </div>
         </div>
@@ -309,7 +319,7 @@ export function WorldTourApp() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-5 md:pb-8">
         {activeTab === "explore" && (
           <div className="space-y-4">
-            {/* Unified Equal-Height Split Exhibition Workbench (Zero Dead Space, Zero Drop Shadows) */}
+            {/* Unified Equal-Height Split Workbench (Zero Dead Space, Zero Muddy Drop Shadows) */}
             <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-white lg:grid lg:h-[580px] lg:grid-cols-[1.38fr_1fr] lg:divide-x lg:divide-[var(--border)] xl:h-[600px]">
               {/* Left Column: Adaptive 3D Miniature Stage */}
               <LandmarkViewport3D
@@ -328,30 +338,37 @@ export function WorldTourApp() {
                 className="h-[300px] min-h-0 w-full sm:h-[380px] lg:h-full"
               />
 
-              {/* Right Column: Architectural Field Inspector + Pinned CTA Footer */}
+              {/* Right Column: Warm, Organized Landmark Inspector + Pinned CTA Bar */}
               <aside className="flex min-h-0 flex-col border-t border-[var(--border)] bg-white lg:h-full lg:border-t-0">
                 <div className="min-h-0 flex-1 p-5 sm:p-6 lg:overflow-y-auto">
-                  {/* Quiet Typographic Header Row (No Colliding Color Pills or Duplicate Icons) */}
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="tabular-nums font-bold tracking-wider text-[var(--brand-teal)] uppercase">
-                      No. {String(selectedLandmark.number).padStart(2, "0")}
+                  {/* Landmark Identity Badge + Passport Status */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="tabular-nums inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-white"
+                      style={{ backgroundColor: selectedLandmark.accentColor }}
+                    >
+                      <Compass className="h-3.5 w-3.5" />
+                      <span>
+                        Landmark #{String(selectedLandmark.number).padStart(2, "0")}
+                      </span>
                     </span>
 
-                    <div className="flex items-center gap-2 font-semibold">
+                    <div className="flex items-center gap-1.5">
                       {selectedStamp?.arVerified && (
-                        <span className="text-[var(--brand-teal)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F4F6] px-2.5 py-1 text-[11px] font-bold text-[var(--brand-teal)]">
+                          <ShieldCheck className="h-3.5 w-3.5" />
                           {t.explore.arVerifiedBadge}
                         </span>
                       )}
                       {selectedStamp ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700">
-                          <Check className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
                           {selectedStamp.goldSeal
                             ? t.explore.goldMastered
                             : t.explore.stampedBadge}
                         </span>
                       ) : (
-                        <span className="text-[var(--ink-muted)]">
+                        <span className="rounded-full bg-[var(--surface-tint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-muted)]">
                           {t.explore.lockedBadge}
                         </span>
                       )}
@@ -359,7 +376,7 @@ export function WorldTourApp() {
                   </div>
 
                   {/* Monument Title */}
-                  <h1 className="font-display mt-2 text-[30px] leading-[1.06] font-bold tracking-tight text-[var(--ink)] sm:text-[36px]">
+                  <h1 className="font-display mt-3 text-[32px] leading-[1.06] font-bold tracking-tight text-[var(--ink)] sm:text-[36px]">
                     {selectedLandmark.name[locale]}
                   </h1>
                   {showNative && (
@@ -368,51 +385,39 @@ export function WorldTourApp() {
                     </p>
                   )}
 
-                  {/* Hairline 3-Column Architectural Spec Strip (Zero Icon Clutter) */}
-                  <dl className="mt-4 grid grid-cols-3 gap-3 border-y border-[var(--border)] py-3">
-                    <div className="min-w-0">
-                      <dt className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
-                        {locale === "id" ? "Lokasi" : "Location"}
-                      </dt>
-                      <dd className="mt-0.5 truncate text-xs font-semibold text-[var(--ink)]">
-                        {selectedLandmark.city[locale]}, {selectedLandmark.country[locale]}
-                      </dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
-                        {t.explore.builtLabel}
-                      </dt>
-                      <dd className="tabular-nums mt-0.5 truncate text-xs font-semibold text-[var(--ink)]">
-                        {selectedLandmark.yearBuilt[locale]}
-                      </dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
-                        {t.explore.scaleLabel}
-                      </dt>
-                      <dd className="mt-0.5 truncate text-xs font-semibold text-[var(--ink)]">
-                        {selectedLandmark.heightOrScale[locale]}
-                      </dd>
-                    </div>
-                  </dl>
+                  {/* Scannable Inline Icon-Led Landmark Metadata (Zero Truncation) */}
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-b border-[var(--border)] pb-3.5 text-xs font-semibold text-[var(--ink-muted)]">
+                    <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--brand-vermilion)]" />
+                      {selectedLandmark.city[locale]}, {selectedLandmark.country[locale]}
+                    </span>
+                    <span className="tabular-nums inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--brand-teal)]" />
+                      {t.explore.builtLabel}: {selectedLandmark.yearBuilt[locale]}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Ruler className="h-3.5 w-3.5 shrink-0 text-[var(--brand-teal)]" />
+                      {selectedLandmark.heightOrScale[locale]}
+                    </span>
+                  </div>
 
-                  {/* Editorial Overview */}
-                  <p className="mt-4 text-sm leading-relaxed text-[#2C4B57]">
+                  {/* Description */}
+                  <p className="mt-3.5 text-sm leading-relaxed text-[#2C4B57]">
                     {selectedLandmark.description[locale]}
                   </p>
 
-                  {/* Flat Tonal Field Note (Zero Left Accent Stroke, Zero Sparkles, Zero Shadow) */}
-                  <div className="mt-4 rounded-xl bg-[var(--surface-tint)] px-4 py-3">
-                    <p className="text-[11px] font-bold tracking-wider text-[var(--brand-teal)] uppercase">
+                  {/* Warm Clean Fun Fact Card (Zero border-l-4 Left Stripe, Zero Sparkles, Zero Shadow) */}
+                  <div className="mt-4 rounded-xl border border-[#F2DDD4] bg-[#FDF5F1] px-4 py-3">
+                    <p className="text-[11px] font-bold tracking-wider text-[var(--brand-vermilion-dark)] uppercase">
                       {t.explore.funFactTitle}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink)]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#5C2A1B]">
                       {selectedLandmark.funFact[locale]}
                     </p>
                   </div>
 
                   {/* Inline Interactive Architectural Notes (Synced Live with 3D Pins) */}
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <h2 className="text-[11px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
                       {t.explore.hotspotsTitle}
                     </h2>
@@ -427,13 +432,13 @@ export function WorldTourApp() {
                               soundscape.play("tapSoft");
                               setActiveHotspotId(isOpen ? null : hs.id);
                             }}
-                            className="flex w-full items-start gap-3 py-2.5 text-left transition-colors hover:bg-[var(--canvas)]/70"
+                            className="flex w-full items-start gap-3 py-2.5 text-left transition-colors hover:bg-[var(--canvas)]/80"
                           >
                             <span
                               className={`tabular-nums mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-colors ${
                                 isOpen
                                   ? "bg-[var(--brand-vermilion)] text-white"
-                                  : "bg-[var(--surface-tint)] text-[var(--ink)]"
+                                  : "bg-[var(--ink)] text-white"
                               }`}
                             >
                               {idx + 1}
@@ -461,7 +466,7 @@ export function WorldTourApp() {
                   </div>
                 </div>
 
-                {/* Pinned Bottom Action Bar (Clear Primary vs Secondary Hierarchy) */}
+                {/* Pinned Bottom Action Bar (Clear Primary vs Secondary Hierarchy, Inviting Icons, Zero Drop Shadow) */}
                 <div className="flex shrink-0 flex-col gap-2.5 border-t border-[var(--border)] bg-white px-5 py-4 sm:flex-row sm:px-6">
                   <button
                     type="button"
@@ -470,19 +475,22 @@ export function WorldTourApp() {
                       soundscape.play("tap");
                       setTriviaLandmark(selectedLandmark);
                     }}
-                    className="inline-flex flex-1 items-center justify-center rounded-xl bg-[var(--brand-vermilion)] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--brand-vermilion-dark)]"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-vermilion)] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--brand-vermilion-dark)]"
                   >
-                    {selectedStamp?.goldSeal
-                      ? t.explore.goldMastered
-                      : selectedStamp
-                        ? t.explore.retakeForGold
-                        : t.explore.claimStamp}
+                    <Award className="h-4 w-4" />
+                    <span>
+                      {selectedStamp?.goldSeal
+                        ? t.explore.goldMastered
+                        : selectedStamp
+                          ? t.explore.retakeForGold
+                          : t.explore.claimStamp}
+                    </span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleTabChange("ar")}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--canvas)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--ink)]/20 bg-[var(--canvas)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--surface-tint)]"
                   >
                     <Camera className="h-4 w-4 text-[var(--brand-teal)]" />
                     <span>{t.explore.startAR}</span>
@@ -512,7 +520,7 @@ export function WorldTourApp() {
                     type="button"
                     onClick={() => scrollRail(-1)}
                     aria-label="Scroll landmarks left"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border)] bg-white text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-white text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -520,7 +528,7 @@ export function WorldTourApp() {
                     type="button"
                     onClick={() => scrollRail(1)}
                     aria-label="Scroll landmarks right"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border)] bg-white text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-white text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -654,7 +662,7 @@ export function WorldTourApp() {
               onClick={() => handleTabChange(id)}
               className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
                 activeTab === id
-                  ? "text-[var(--brand-vermilion)]"
+                  ? "bg-[#FDF3EF] text-[var(--brand-vermilion)]"
                   : "text-[var(--ink-muted)]"
               }`}
             >

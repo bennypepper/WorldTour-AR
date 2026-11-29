@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f5f7f7;
+  --canvas: #faf8f4;
   --surface: #ffffff;
-  --surface-tint: #edf1f2;
+  --surface-tint: #f2efe9;
   --ink: #0e3a4a;
   --ink-muted: #526b75;
-  --border: #dce4e7;
+  --border: #e3dfd6;
   --brand-vermilion: #ee4d2d;
   --brand-vermilion-dark: #d43d1f;
   --brand-teal: #2d7d8a;
