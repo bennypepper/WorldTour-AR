@@ -118,7 +118,10 @@ export function ARCameraView({
     rafId: number;
     activeTargetIdx: number | null;
     activeBuilt: BuiltLandmark | null;
-    anchors: Map<number, { group: THREE.Group; holder: THREE.Group; scaleProgress: number }>;
+    anchors: Map<
+      number,
+      { group: THREE.Group; holder: THREE.Group; spinner: THREE.Group; scaleProgress: number }
+    >;
     onResize: (() => void) | null;
     onContextLost: ((ev: Event) => void) | null;
   }>({
@@ -284,6 +287,15 @@ export function ARCameraView({
 
     if (isCancelled()) return;
 
+    // CRITICAL: MindAR InputLoader calls drawImage(video, 0, 0, video.width, video.height).
+    // HTMLVideoElement.width/height default to 0 unless explicitly set from videoWidth/videoHeight!
+    const inputW = video.videoWidth || 640;
+    const inputH = video.videoHeight || 480;
+    video.width = inputW;
+    video.height = inputH;
+    video.setAttribute("width", String(inputW));
+    video.setAttribute("height", String(inputH));
+
     // 2. Load self-hosted MindAR browser ESM controller
     let mindar: MindARModule;
     try {
@@ -363,11 +375,15 @@ export function ARCameraView({
 
         const holder = new THREE.Group();
         holder.rotation.x = Math.PI / 2;
-        holder.scale.setScalar(0.42);
+        holder.scale.setScalar(0.34);
         group.add(holder);
 
+        // Separate inner spinner so yaw rotation stays upright perpendicular to the marker plane
+        const spinner = new THREE.Group();
+        holder.add(spinner);
+
         scene.add(group);
-        anchor = { group, holder, scaleProgress: 0.08 };
+        anchor = { group, holder, spinner, scaleProgress: 0.08 };
         anchors.set(targetIndex, anchor);
       }
 
@@ -378,7 +394,7 @@ export function ARCameraView({
               ? anchors.get(runtimeRef.current.activeTargetIdx)
               : null;
           if (prevAnchor) {
-            prevAnchor.holder.remove(runtimeRef.current.activeBuilt.group);
+            prevAnchor.spinner.remove(runtimeRef.current.activeBuilt.group);
           }
           runtimeRef.current.activeBuilt.dispose();
           runtimeRef.current.activeBuilt = null;
@@ -388,7 +404,7 @@ export function ARCameraView({
         if (landmark) {
           const built = buildLandmarkModel(landmark.slug);
           built.setLighting(lightingRef.current);
-          anchor.holder.add(built.group);
+          anchor.spinner.add(built.group);
           runtimeRef.current.activeBuilt = built;
         }
         runtimeRef.current.activeTargetIdx = targetIndex;
@@ -398,13 +414,13 @@ export function ARCameraView({
     };
 
     const controller = new mindar.Controller({
-      inputWidth: video.videoWidth || 640,
-      inputHeight: video.videoHeight || 480,
+      inputWidth: inputW,
+      inputHeight: inputH,
       maxTrack: 1,
-      filterMinCF: 0.0008,
-      filterBeta: 0.005,
-      warmupTolerance: 3,
-      missTolerance: 6,
+      filterMinCF: 0.001,
+      filterBeta: 0.01,
+      warmupTolerance: 2,
+      missTolerance: 10,
       onUpdate: (data) => {
         if (isCancelled() || data.type !== "updateMatrix") return;
         const { targetIndex, worldMatrix } = data;
@@ -420,6 +436,8 @@ export function ARCameraView({
             mat.multiply(postMatrices[targetIndex]);
           }
           anchor.group.matrix.copy(mat);
+          // CRITICAL: Required when matrixAutoUpdate is false so Three.js updates matrixWorld & children!
+          anchor.group.matrixWorldNeedsUpdate = true;
 
           if (!anchor.group.visible) {
             anchor.group.visible = true;
@@ -434,6 +452,8 @@ export function ARCameraView({
           }
         } else if (anchor.group.visible) {
           anchor.group.visible = false;
+          anchor.group.matrix.copy(INVISIBLE_MATRIX);
+          anchor.group.matrixWorldNeedsUpdate = true;
           if (runtimeRef.current.activeTargetIdx === targetIndex) {
             setStatus("scanning");
           }
@@ -524,17 +544,16 @@ export function ARCameraView({
       const elapsed = clock.elapsedTime;
       anchors.forEach((anchor, idx) => {
         if (!anchor.group.visible) {
-          anchor.group.matrix.copy(INVISIBLE_MATRIX);
           return;
         }
         if (anchor.scaleProgress < 1) {
           anchor.scaleProgress = Math.min(1, anchor.scaleProgress + 0.08);
           const eased = 1 + 0.14 * Math.sin(anchor.scaleProgress * Math.PI);
-          anchor.holder.scale.setScalar(0.42 * anchor.scaleProgress * eased);
+          anchor.holder.scale.setScalar(0.34 * anchor.scaleProgress * eased);
         } else {
-          anchor.holder.scale.setScalar(0.42);
+          anchor.holder.scale.setScalar(0.34);
         }
-        anchor.holder.rotation.y = spinAngleRef.current + elapsed * 0.25;
+        anchor.spinner.rotation.y = spinAngleRef.current + elapsed * 0.25;
         if (runtimeRef.current.activeTargetIdx === idx && runtimeRef.current.activeBuilt) {
           runtimeRef.current.activeBuilt.update(elapsed, lightingRef.current);
         }
@@ -793,21 +812,21 @@ export function ARCameraView({
                 ))}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleSnapshot}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] hover:bg-[#EDF1F2]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold whitespace-nowrap text-[var(--ink)] hover:bg-[#EDF1F2] sm:px-3.5 sm:text-xs"
                 >
-                  <Camera className="h-3.5 w-3.5" />
+                  <Camera className="h-3.5 w-3.5 shrink-0" />
                   {t.ar.takeSnapshot}
                 </button>
                 <button
                   type="button"
                   onClick={stopSession}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1F2A]/75 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-[#0B1F2A]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1F2A]/75 px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap text-white backdrop-blur-md hover:bg-[#0B1F2A] sm:px-3.5 sm:text-xs"
                 >
-                  <CameraOff className="h-3.5 w-3.5" />
+                  <CameraOff className="h-3.5 w-3.5 shrink-0" />
                   {t.ar.stopCamera}
                 </button>
               </div>
