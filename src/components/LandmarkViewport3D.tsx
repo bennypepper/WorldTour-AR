@@ -46,6 +46,7 @@ export function LandmarkViewport3D({
   const landmarkRef = useRef<Landmark>(landmark);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const lastPinchDistRef = useRef<number | null>(null);
+  const hasFramedRef = useRef(false);
 
   // Orbit spherical state with Box3 auto-fitted defaults
   const orbitRef = useRef({
@@ -190,11 +191,11 @@ export function LandmarkViewport3D({
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 22;
-    keyLight.shadow.camera.left = -3.6;
-    keyLight.shadow.camera.right = 3.6;
-    keyLight.shadow.camera.top = 3.6;
-    keyLight.shadow.camera.bottom = -3.6;
+    keyLight.shadow.camera.far = 26;
+    keyLight.shadow.camera.left = -4.2;
+    keyLight.shadow.camera.right = 4.2;
+    keyLight.shadow.camera.top = 5.4;
+    keyLight.shadow.camera.bottom = -3.8;
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
@@ -289,18 +290,16 @@ export function LandmarkViewport3D({
       // Direct DOM ref transform updates for 60fps pins with ZERO React re-renders
       const curScale = rootHolder.scale.x;
       camera.getWorldDirection(camDir);
-      const centerDist = camera.position.distanceTo(new THREE.Vector3(0, orb.lookY, 0));
+      const camHorizDist = Math.hypot(camera.position.x, camera.position.z) || 1;
 
       for (const hs of landmarkRef.current.hotspots) {
         const el = pinElsRef.current.get(hs.id);
         if (!el) continue;
 
-        projVec.set(
-          hs.position[0] * curScale,
-          hs.position[1] * curScale,
-          hs.position[2] * curScale
-        );
-        const pinDist = camera.position.distanceTo(projVec);
+        const px = hs.position[0] * curScale;
+        const py = hs.position[1] * curScale;
+        const pz = hs.position[2] * curScale;
+        projVec.set(px, py, pz);
         camToPin.copy(projVec).sub(camera.position).normalize();
         const inFront = camToPin.dot(camDir) > 0;
 
@@ -319,8 +318,9 @@ export function LandmarkViewport3D({
           el.style.opacity = "0";
           el.style.pointerEvents = "none";
         } else {
-          // Softly dim pins that sit on the far side of the monument
-          const isBackSide = pinDist > centerDist + 0.35;
+          // Softly dim pins that sit on the far horizontal side of the monument
+          const backDepth = -(px * camera.position.x + pz * camera.position.z) / camHorizDist;
+          const isBackSide = backDepth > 0.35;
           el.style.opacity = isBackSide ? "0.45" : "1";
           el.style.pointerEvents = "auto";
           el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
@@ -376,22 +376,33 @@ export function LandmarkViewport3D({
       const heightFit = (size.y * 0.58) / Math.tan(halfFovRad);
       const widthRadius = Math.max(size.x, size.z) * 0.56;
       const horizFit = widthRadius / Math.tan(halfFovRad);
-      const idealRadius = Math.max(3.75, Math.min(6.1, Math.max(heightFit, horizFit) * 1.18));
+      const idealRadius = Math.max(3.75, Math.min(11.5, Math.max(heightFit, horizFit) * 1.18));
 
       const idealTheta = landmark.defaultTheta ?? 0.42;
-      const idealPhi = size.y > 2.0 ? 1.18 : 1.08;
+      const idealPhi = size.y > 3.2 ? 1.24 : size.y > 2.0 ? 1.18 : 1.08;
       const idealLookY = Math.max(0.45, center.y * 0.96);
 
       const orb = orbitRef.current;
       orb.defaultTheta = idealTheta;
       orb.defaultPhi = idealPhi;
       orb.defaultRadius = idealRadius;
+      orb.minRadius = Math.max(2.4, idealRadius * 0.42);
+      orb.maxRadius = Math.max(7.4, idealRadius * 1.55);
       if (resetAngle) {
         orb.targetTheta = idealTheta;
       }
       orb.targetPhi = idealPhi;
       orb.targetRadius = idealRadius;
       orb.targetLookY = idealLookY;
+
+      // Snap immediately on very first render so initial tall landmarks never start mid-zoom
+      if (!hasFramedRef.current) {
+        hasFramedRef.current = true;
+        orb.theta = idealTheta;
+        orb.phi = idealPhi;
+        orb.radius = idealRadius;
+        orb.lookY = idealLookY;
+      }
 
       rootHolder.scale.setScalar(prevScale);
     };

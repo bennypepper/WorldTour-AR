@@ -1,8 +1,10 @@
 import * as THREE from "three";
+import type { LightingMode } from "@/types/worldtour";
 import {
   applyNightMaterials,
   createDioramaPlinth,
   createMiniTree,
+  createStoneTexture,
   disposeGroup,
   type BuiltLandmark,
   type NightMatEntry,
@@ -209,397 +211,449 @@ export function buildGreatSphinx(): BuiltLandmark {
 
 /**
  * 15 — TAJ MAHAL (Agra, India)
- * Upgraded Procedural: 4-sided Pishtaq & recessed iwan arches (+Z/-Z/+X/-X — zero blank white walls!), chamfered corners, open 4-column Chhatri kiosks!
+ * HYBRID: Museum-grade Draco+WebP `taj-mahal.glb` (intact arches, pietra dura inlays, minarets & onion dome) set in an iconic Charbagh Mughal reflecting-pool garden plinth with sunset-pink & moonlit marble lighting!
  */
 export function buildTajMahal(): BuiltLandmark {
   const group = new THREE.Group();
   const nightMats: NightMatEntry[] = [];
+  const glbMarbleMats: THREE.MeshStandardMaterial[] = [];
+  let currentMode: LightingMode = "day";
 
   const { group: plinth } = createDioramaPlinth({
-    topColor: 0x5c8c58,
-    rimColor: 0x6b2f16,
+    topColor: 0x568750,
+    rimColor: 0x6e2d18,
+    radius: 1.32,
   });
   group.add(plinth);
 
-  const marbleMat = new THREE.MeshStandardMaterial({
-    color: 0xfbf8f2,
-    emissive: new THREE.Color(0xffe7d1),
-    emissiveIntensity: 0.02,
-    roughness: 0.3,
-    metalness: 0.06,
+  const sandstoneMat = new THREE.MeshStandardMaterial({
+    color: 0xb05338,
+    roughness: 0.82,
   });
-  const archShadowMat = new THREE.MeshStandardMaterial({
-    color: 0x455259,
-    emissive: new THREE.Color(0xffc978),
-    emissiveIntensity: 0.04,
-    roughness: 0.7,
+  const marbleTrimMat = new THREE.MeshStandardMaterial({
+    color: 0xf7f2e8,
+    roughness: 0.34,
+    metalness: 0.05,
   });
-  nightMats.push({
-    material: archShadowMat,
-    dayIntensity: 0.04,
-    sunsetIntensity: 0.4,
-    nightIntensity: 1.0,
+  const waterMat = new THREE.MeshStandardMaterial({
+    color: 0x2b9ab8,
+    roughness: 0.08,
+    metalness: 0.46,
   });
 
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xdcb045,
-    roughness: 0.26,
-    metalness: 0.84,
-  });
+  // Red-sandstone Mughal sub-terrace peeking cleanly beneath the white marble plinth
+  const subTerrace = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.028, 1.56), sandstoneMat);
+  subTerrace.position.set(0, 0.026, -0.2);
+  subTerrace.receiveShadow = true;
+  group.add(subTerrace);
 
-  // Charbagh reflecting pool
-  const pool = new THREE.Mesh(
-    new THREE.BoxGeometry(0.24, 0.024, 0.82),
-    new THREE.MeshStandardMaterial({ color: 0x2f99b8, roughness: 0.1, metalness: 0.38 })
-  );
-  pool.position.set(0, 0.026, 0.72);
+  // Grand Charbagh Mughal Reflecting Pool & Sandstone Walkways (+Z foreground)
+  for (const sx of [-0.21, 0.21]) {
+    const walkway = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.018, 0.62), sandstoneMat);
+    walkway.position.set(sx, 0.024, 0.87);
+    walkway.receiveShadow = true;
+    group.add(walkway);
+
+    // Raised white Makrana marble canal curbing
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.032, 0.62), marbleTrimMat);
+    curb.position.set(sx * 0.62, 0.032, 0.87);
+    curb.receiveShadow = true;
+    group.add(curb);
+  }
+
+  // Front end marble coping of the reflecting canal
+  const endCurb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.026), marbleTrimMat);
+  endCurb.position.set(0, 0.032, 1.17);
+  group.add(endCurb);
+
+  // Reflective turquoise Mughal water channel
+  const pool = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.022, 0.6), waterMat);
+  pool.position.set(0, 0.026, 0.86);
+  pool.receiveShadow = true;
   group.add(pool);
 
-  const terrace = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.14, 1.18), marbleMat);
-  terrace.position.set(0, 0.09, -0.14);
-  terrace.castShadow = true;
-  terrace.receiveShadow = true;
-  group.add(terrace);
+  // Central square raised marble Hauz (lotus tank) mid-way along the reflecting pool
+  const hauzFrame = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.038, 0.24), marbleTrimMat);
+  hauzFrame.position.set(0, 0.034, 0.86);
+  hauzFrame.receiveShadow = true;
+  group.add(hauzFrame);
 
-  // Main Sanctuary Chamfered Octagonal Core
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.56, 0.76), marbleMat);
-  body.position.set(0, 0.44, -0.14);
-  body.castShadow = true;
-  group.add(body);
+  const hauzWater = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.042, 0.17), waterMat);
+  hauzWater.position.set(0, 0.036, 0.86);
+  group.add(hauzWater);
 
-  // Grand Pishtaq + Central Iwan + 2 Flanking Stacked Arched Niches on ALL FOUR FACES!
-  for (let side = 0; side < 4; side++) {
-    const face = new THREE.Group();
-    face.position.set(0, 0.44, -0.14);
-    face.rotation.y = (side * Math.PI) / 2;
+  // Cross-axis sandstone garden walks flanking the Hauz tank
+  const crossWalk = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.014, 0.11), sandstoneMat);
+  crossWalk.position.set(0, 0.022, 0.86);
+  crossWalk.receiveShadow = true;
+  group.add(crossWalk);
 
-    const pishtaq = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.64, 0.05), marbleMat);
-    pishtaq.position.set(0, 0.04, 0.385);
-    face.add(pishtaq);
+  // Subtle glowing marble water-jet pearls along the canal
+  const jetMat = new THREE.MeshStandardMaterial({
+    color: 0xe6faff,
+    emissive: new THREE.Color(0x9be7ff),
+    emissiveIntensity: 0.15,
+    roughness: 0.2,
+  });
+  nightMats.push({
+    material: jetMat,
+    dayIntensity: 0.15,
+    sunsetIntensity: 0.55,
+    nightIntensity: 1.2,
+  });
+  const jets: THREE.Mesh[] = [];
+  for (const jz of [0.68, 0.86, 1.04]) {
+    const jet = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), jetMat);
+    jet.position.set(0, 0.056, jz);
+    group.add(jet);
+    jets.push(jet);
+  }
 
-    const iwan = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.4, 0.06), archShadowMat);
-    iwan.position.set(0, -0.06, 0.388);
-    face.add(iwan);
+  // Manicured Mughal Cypress avenues strictly clear of the marble terrace & minarets
+  for (const [cx, cz, cs] of [
+    [-0.36, 0.68, 0.54],
+    [0.36, 0.68, 0.54],
+    [-0.36, 0.98, 0.58],
+    [0.36, 0.98, 0.58],
+    [-0.9, 0.14, 0.62],
+    [0.9, 0.14, 0.62],
+    [-0.86, -0.46, 0.58],
+    [0.86, -0.46, 0.58],
+  ]) {
+    const cy = createMiniTree("cypress", cs);
+    cy.position.set(cx, 0.02, cz);
+    group.add(cy);
+  }
 
-    // Flanking two-story Mughal arched niches
-    for (const dx of [-0.27, 0.27]) {
-      for (const dy of [-0.14, 0.09]) {
-        const niche = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 0.03), archShadowMat);
-        niche.position.set(dx, dy, 0.382);
-        face.add(niche);
+  const applyMarbleMood = (mode: LightingMode) => {
+    for (const mat of glbMarbleMats) {
+      if (mode === "sunset") {
+        mat.emissive.setHex(0xff9b7a);
+        mat.emissiveIntensity = 0.09;
+      } else if (mode === "night") {
+        mat.emissive.setHex(0xf2dcad);
+        mat.emissiveIntensity = 0.16;
+      } else {
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0.0;
       }
     }
-    group.add(face);
-  }
+  };
 
-  // Double-Onion Marble Dome
-  const domePts = [
-    new THREE.Vector2(0.23, 0),
-    new THREE.Vector2(0.26, 0.09),
-    new THREE.Vector2(0.28, 0.2),
-    new THREE.Vector2(0.24, 0.32),
-    new THREE.Vector2(0.14, 0.42),
-    new THREE.Vector2(0.03, 0.5),
-    new THREE.Vector2(0.0, 0.54),
-  ];
-  const domeGeo = new THREE.LatheGeometry(domePts, 28);
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.24, 0.16, 24), marbleMat);
-  drum.position.set(0, 0.8, -0.14);
-  group.add(drum);
+  // Mount high-detail museum-grade Taj Mahal GLB onto the Agra terrace
+  const mounted = mountNormalizedGlb({
+    url: "/models/taj-mahal.glb",
+    parent: group,
+    targetMaxDim: 1.5,
+    baseY: 0.036,
+    offsetZ: -0.2,
+    rotationY: 0,
+    roughnessFloor: 0.32,
+    onMeshLoaded: (root) => {
+      root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat instanceof THREE.MeshStandardMaterial) {
+            glbMarbleMats.push(mat);
+          }
+        }
+      });
+      applyMarbleMood(currentMode);
+    },
+  });
 
-  const mainDome = new THREE.Mesh(domeGeo, marbleMat);
-  mainDome.position.set(0, 0.87, -0.14);
-  mainDome.castShadow = true;
-  group.add(mainDome);
+  // Warm golden Mughal facade floodlights + soft silver moonlight accent
+  const uplightLeft = new THREE.PointLight(0xffcb82, 0.0, 3.4, 1.35);
+  uplightLeft.position.set(-0.58, 0.34, 0.62);
+  group.add(uplightLeft);
 
-  const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.022, 0.18, 8), goldMat);
-  finial.position.set(0, 1.48, -0.14);
-  group.add(finial);
+  const uplightRight = new THREE.PointLight(0xffcb82, 0.0, 3.4, 1.35);
+  uplightRight.position.set(0.58, 0.34, 0.62);
+  group.add(uplightRight);
 
-  // 4 Open Columned Chhatri Kiosks
-  const kColGeo = new THREE.CylinderGeometry(0.011, 0.012, 0.14, 6);
-  for (const [dx, dz] of [
-    [-0.25, -0.25],
-    [0.25, -0.25],
-    [-0.25, 0.25],
-    [0.25, 0.25],
-  ]) {
-    for (let c = 0; c < 4; c++) {
-      const a = (c * Math.PI) / 2 + Math.PI / 4;
-      const col = new THREE.Mesh(kColGeo, marbleMat);
-      col.position.set(dx + Math.cos(a) * 0.055, 0.79, -0.14 + dz + Math.sin(a) * 0.055);
-      group.add(col);
-    }
-    const kDome = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), marbleMat);
-    kDome.position.set(dx, 0.89, -0.14 + dz);
-    group.add(kDome);
-  }
-
-  // 4 Subtle Outward-Leaning Corner Minarets
-  for (const [sx, sz] of [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ]) {
-    const min = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.056, 0.88, 12), marbleMat);
-    shaft.position.y = 0.44;
-    shaft.castShadow = true;
-    min.add(shaft);
-
-    for (const by of [0.28, 0.56, 0.84]) {
-      const balc = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.024, 12), marbleMat);
-      balc.position.y = by;
-      min.add(balc);
-    }
-    const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), marbleMat);
-    topDome.position.y = 0.92;
-    min.add(topDome);
-
-    min.position.set(sx * 0.62, 0.16, -0.14 + sz * 0.52);
-    min.rotation.z = -sx * 0.03;
-    min.rotation.x = sz * 0.03;
-    group.add(min);
-  }
-
-  for (const dz of [0.56, 0.76, 0.94]) {
-    for (const sx of [-0.26, 0.26]) {
-      const cy = createMiniTree("cypress", 0.56);
-      cy.position.set(sx, 0.02, dz);
-      group.add(cy);
-    }
-  }
+  const moonRim = new THREE.PointLight(0x9cc8ff, 0.0, 3.4, 1.45);
+  moonRim.position.set(0, 1.35, -0.95);
+  group.add(moonRim);
 
   return {
     group,
     setLighting: (mode) => {
+      currentMode = mode;
       applyNightMaterials(nightMats, mode);
-      if (mode === "sunset") {
-        marbleMat.color.setHex(0xffdfd3);
-        marbleMat.emissive.setHex(0xff9b7a);
-        marbleMat.emissiveIntensity = 0.08;
-      } else if (mode === "night") {
-        marbleMat.color.setHex(0xf2efe4);
-        marbleMat.emissive.setHex(0xe8d5a8);
-        marbleMat.emissiveIntensity = 0.18;
-      } else {
-        marbleMat.color.setHex(0xfbf8f2);
-        marbleMat.emissiveIntensity = 0.02;
+      applyMarbleMood(mode);
+      const warm = mode === "night" ? 2.2 : mode === "sunset" ? 1.15 : 0.0;
+      uplightLeft.intensity = warm;
+      uplightRight.intensity = warm;
+      moonRim.intensity = mode === "night" ? 1.35 : mode === "sunset" ? 0.5 : 0.0;
+    },
+    update: (elapsed) => {
+      for (let i = 0; i < jets.length; i++) {
+        jets[i].position.y = 0.056 + Math.abs(Math.sin(elapsed * 3.4 + i * 1.1)) * 0.018;
       }
     },
-    update: () => {},
-    dispose: () => disposeGroup(group),
+    dispose: () => {
+      mounted.cancel();
+      disposeGroup(group);
+    },
   };
 }
 
 /**
  * 16 — PURA ULUN DANU BERATAN (Bedugul, Bali, Indonesia)
- * Upgraded Procedural: concave upturned Balinese Meru eaves on all 11 tiers, visible warm red-gold pillars, stepped Candi Bentar causeway, slate-charcoal ijuk + warm night temple uplight!
+ * HYBRID: PBR-converted Draco+WebP `ulun-danu-beratan.glb` (carved volcanic-stone Bedugul lakeside Stupa) on an atmospheric emerald Lake Beratan volcanic-crater water plinth with mossy basalt islet, floating lotuses & warm Balinese night lantern uplighting!
  */
 export function buildUlunDanuBeratan(): BuiltLandmark {
   const group = new THREE.Group();
   const nightMats: NightMatEntry[] = [];
+  const glbStoneMats: THREE.MeshStandardMaterial[] = [];
+  let currentMode: LightingMode = "day";
 
   const { group: plinth, waterMesh } = createDioramaPlinth({
-    topColor: 0x1a7e8c,
-    rimColor: 0x0e424c,
+    topColor: 0x126673,
+    rimColor: 0x0b3640,
     isWater: true,
+    radius: 1.32,
   });
   group.add(plinth);
 
-  // Volcanic lakeside island mound with stone retaining wall
-  const island = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.74, 0.84, 0.11, 24),
-    new THREE.MeshStandardMaterial({ color: 0x4c7a47, roughness: 0.88 })
-  );
-  island.position.set(-0.04, 0.06, -0.06);
-  island.receiveShadow = true;
-  group.add(island);
-
-  const sandstoneMat = new THREE.MeshStandardMaterial({ color: 0xc99a70, roughness: 0.8 });
-  const brickMat = new THREE.MeshStandardMaterial({ color: 0xbc5638, roughness: 0.78 });
-  // Slate-charcoal ijuk with subtle sheen so all 11 pagoda tiers stay clearly legible at Night!
-  const ijukMat = new THREE.MeshStandardMaterial({
-    color: 0x343b42,
-    roughness: 0.74,
-    metalness: 0.1,
+  const basaltTex = createStoneTexture("#4C5450", "rgba(18,22,20,0.48)", 6);
+  const basaltMat = new THREE.MeshStandardMaterial({
+    color: 0x525a55,
+    map: basaltTex,
+    roughness: 0.9,
   });
-  const eaveTrimMat = new THREE.MeshStandardMaterial({
-    color: 0x99653a,
-    emissive: new THREE.Color(0xff9b42),
-    emissiveIntensity: 0.03,
-    roughness: 0.65,
+  const carvedTrimMat = new THREE.MeshStandardMaterial({
+    color: 0x7c7466,
+    roughness: 0.86,
   });
-  nightMats.push({
-    material: eaveTrimMat,
-    dayIntensity: 0.03,
-    sunsetIntensity: 0.2,
-    nightIntensity: 0.55,
+  const mossTurfMat = new THREE.MeshStandardMaterial({
+    color: 0x3e6f40,
+    roughness: 0.9,
   });
 
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xe3b84c,
-    roughness: 0.25,
-    metalness: 0.84,
-  });
+  // Volcanic-crater basalt islet + lush Bedugul highland moss lawn
+  const islandWall = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.93, 0.09, 32), basaltMat);
+  islandWall.position.set(0, 0.045, -0.02);
+  islandWall.castShadow = true;
+  islandWall.receiveShadow = true;
+  group.add(islandWall);
 
-  // Concave flared Balinese pagoda roof tier
-  const createMeruRoof = (w: number, h: number) => {
-    const pts = [
-      new THREE.Vector2(w * 1.12, 0),
-      new THREE.Vector2(w * 0.82, h * 0.28),
-      new THREE.Vector2(w * 0.45, h * 0.65),
-      new THREE.Vector2(0.012, h),
-    ];
-    const geo = new THREE.LatheGeometry(pts, 4);
-    geo.rotateY(Math.PI / 4);
-    return new THREE.Mesh(geo, ijukMat);
-  };
+  const islandLawn = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.84, 0.03, 32), mossTurfMat);
+  islandLawn.position.set(0, 0.095, -0.02);
+  islandLawn.receiveShadow = true;
+  group.add(islandLawn);
 
-  const addMeru = (cx: number, cz: number, tiers: number, baseScale: number) => {
-    const meru = new THREE.Group();
-
-    const base = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46 * baseScale, 0.22 * baseScale, 0.46 * baseScale),
-      sandstoneMat
-    );
-    base.position.y = 0.11 * baseScale;
-    base.castShadow = true;
-    meru.add(base);
-
-    const chamber = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28 * baseScale, 0.2 * baseScale, 0.28 * baseScale),
-      brickMat
-    );
-    chamber.position.y = 0.29 * baseScale;
-    meru.add(chamber);
-
-    let currentY = 0.39 * baseScale;
-    for (let t = 0; t < tiers; t++) {
-      const ratio = 1 - (t / tiers) * 0.7;
-      const w = 0.4 * baseScale * ratio;
-      const h = (0.145 - t * 0.004) * baseScale;
-
-      // Visible warm timber/gold shrine collar under each roof eave
-      const collar = new THREE.Mesh(
-        new THREE.BoxGeometry(w * 0.72, 0.022 * baseScale, w * 0.72),
-        eaveTrimMat
-      );
-      collar.position.y = currentY + 0.01 * baseScale;
-      meru.add(collar);
-
-      const roof = createMeruRoof(w, h);
-      roof.position.y = currentY;
-      roof.castShadow = true;
-      meru.add(roof);
-      currentY += h * 0.74;
-    }
-
-    const finial = new THREE.Mesh(
-      new THREE.ConeGeometry(0.028 * baseScale, 0.13 * baseScale, 8),
-      goldMat
-    );
-    finial.position.y = currentY + 0.05 * baseScale;
-    meru.add(finial);
-
-    meru.position.set(cx, 0.11, cz);
-    group.add(meru);
-  };
-
-  addMeru(-0.14, -0.14, 11, 1.0);
-  addMeru(-0.56, 0.22, 3, 0.62);
-
-  // Stepped sandstone causeway leading through the Candi Bentar split gate
-  const causeway = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.56), sandstoneMat);
-  causeway.position.set(0.26, 0.12, 0.22);
-  causeway.rotation.y = -0.58;
-  group.add(causeway);
-
-  // Authentic Split Balinese Gate (Candi Bentar)
-  const gateGroup = new THREE.Group();
-  for (const sx of [-1, 1]) {
-    for (let step = 0; step < 4; step++) {
-      const w = 0.11 - step * 0.018;
-      const tower = new THREE.Mesh(
-        new THREE.BoxGeometry(w, 0.11, 0.12 - step * 0.014),
-        brickMat
-      );
-      tower.position.set(sx * (0.12 + step * 0.008), 0.06 + step * 0.1, 0);
-      tower.castShadow = true;
-      gateGroup.add(tower);
-    }
+  // Carved Balinese stone parapet bollards around the islet rim (open at +Z entrance stair landing)
+  const bollardCount = 16;
+  for (let i = 0; i < bollardCount; i++) {
+    const a = (i / bollardCount) * Math.PI * 2;
+    const bx = Math.sin(a) * 0.82;
+    const bz = -0.02 + Math.cos(a) * 0.82;
+    // Leave wide front entrance opening along +Z for the stupa staircase & lake landing
+    if (bz > 0.62 && Math.abs(bx) < 0.36) continue;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, 0.055), carvedTrimMat);
+    post.position.set(bx, 0.125, bz);
+    post.rotation.y = a;
+    post.castShadow = true;
+    group.add(post);
   }
-  gateGroup.position.set(0.38, 0.11, 0.34);
-  gateGroup.rotation.y = -0.58;
-  group.add(gateGroup);
 
-  // Warm Balinese shrine lanterns + actual temple uplight PointLight for dramatic night glow
-  const lanternMat = new THREE.MeshStandardMaterial({
-    color: 0xffd782,
-    emissive: new THREE.Color(0xff9933),
-    emissiveIntensity: 0.25,
+  // Stepped basalt waterfront landing pier connecting the +Z entrance stairs to Lake Beratan
+  const pierUpper = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.2), basaltMat);
+  pierUpper.position.set(0, 0.06, 0.84);
+  pierUpper.receiveShadow = true;
+  group.add(pierUpper);
+
+  const pierStep = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.035, 0.12), basaltMat);
+  pierStep.position.set(0, 0.034, 0.96);
+  pierStep.receiveShadow = true;
+  group.add(pierStep);
+
+  const applyStoneMood = (mode: LightingMode) => {
+    for (const mat of glbStoneMats) {
+      if (mode === "sunset") {
+        mat.emissive.setHex(0x52311a);
+        mat.emissiveIntensity = 0.14;
+      } else if (mode === "night") {
+        mat.emissive.setHex(0x4a351c);
+        mat.emissiveIntensity = 0.26;
+      } else {
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0.0;
+      }
+    }
+  };
+
+  // Mount PBR-converted volcanic-stone Bedugul Stupa GLB with +Z entrance stairs aligned to landing
+  const mounted = mountNormalizedGlb({
+    url: "/models/ulun-danu-beratan.glb",
+    parent: group,
+    targetHeight: 1.48,
+    baseY: 0.105,
+    offsetX: 0,
+    offsetZ: -0.02,
+    rotationY: 0,
+    roughnessFloor: 0.82,
+    onMeshLoaded: (root) => {
+      root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat instanceof THREE.MeshStandardMaterial) {
+            glbStoneMats.push(mat);
+          }
+        }
+      });
+      applyStoneMood(currentMode);
+    },
   });
-  nightMats.push({
-    material: lanternMat,
-    dayIntensity: 0.25,
-    sunsetIntensity: 1.1,
-    nightIntensity: 2.5,
-  });
-  for (const [lx, lz] of [
-    [0.22, 0.44],
-    [0.5, 0.2],
+
+  // Low Bedugul tropical garden shrubs & frangipani blossoms tucked cleanly at outer diagonal rim corners
+  const shrubMat = new THREE.MeshStandardMaterial({ color: 0x2e6638, roughness: 0.88, flatShading: true });
+  const frangipaniMat = new THREE.MeshStandardMaterial({ color: 0xfff6d6, roughness: 0.6 });
+  for (const [sx, sz] of [
+    [-0.64, 0.44],
+    [0.64, 0.44],
+    [-0.64, -0.52],
+    [0.64, -0.52],
   ]) {
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), lanternMat);
-    l.position.set(lx, 0.24, lz);
-    group.add(l);
+    const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 1), shrubMat);
+    bush.scale.set(1.2, 0.72, 1.1);
+    bush.position.set(sx, 0.135, sz);
+    bush.castShadow = true;
+    group.add(bush);
+
+    for (let f = 0; f < 3; f++) {
+      const fa = f * 2.1 + sx;
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), frangipaniMat);
+      bloom.position.set(sx + Math.cos(fa) * 0.05, 0.185, sz + Math.sin(fa) * 0.05);
+      group.add(bloom);
+    }
   }
 
-  const templeUplight = new THREE.PointLight(0xffb454, 0.0, 3.2, 1.5);
-  templeUplight.position.set(0.22, 0.45, 0.32);
-  group.add(templeUplight);
+  // Carved Balinese stone shrine lanterns flanking the entrance landing & rear garden (strictly clear of model)
+  const lanternCoreMat = new THREE.MeshStandardMaterial({
+    color: 0xffe296,
+    emissive: new THREE.Color(0xff9c33),
+    emissiveIntensity: 0.22,
+    roughness: 0.3,
+  });
+  nightMats.push({
+    material: lanternCoreMat,
+    dayIntensity: 0.22,
+    sunsetIntensity: 1.25,
+    nightIntensity: 2.8,
+  });
 
-  // Animated concentric lake water ripple rings
-  const rippleMat = new THREE.MeshBasicMaterial({
-    color: 0x9ce8f0,
+  for (const [lx, lz] of [
+    [-0.34, 0.74],
+    [0.34, 0.74],
+    [-0.66, -0.34],
+    [0.66, -0.34],
+  ]) {
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.044, 0.14, 6), carvedTrimMat);
+    pedestal.position.set(lx, 0.17, lz);
+    pedestal.castShadow = true;
+    group.add(pedestal);
+
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), lanternCoreMat);
+    flame.position.set(lx, 0.26, lz);
+    group.add(flame);
+
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.054, 0.048, 4), basaltMat);
+    cap.position.set(lx, 0.305, lz);
+    cap.rotation.y = Math.PI / 4;
+    group.add(cap);
+  }
+
+  // Warm golden Balinese temple uplights + cool Bedugul highland moon rim light
+  const uplightLeft = new THREE.PointLight(0xffb85c, 0.0, 3.8, 1.3);
+  uplightLeft.position.set(-0.52, 0.58, 0.74);
+  group.add(uplightLeft);
+
+  const uplightRight = new THREE.PointLight(0xffb452, 0.0, 3.8, 1.3);
+  uplightRight.position.set(0.52, 0.58, 0.74);
+  group.add(uplightRight);
+
+  const spireRimLight = new THREE.PointLight(0x8ecaff, 0.0, 3.6, 1.4);
+  spireRimLight.position.set(0, 1.42, -0.68);
+  group.add(spireRimLight);
+
+  // Dual animated concentric emerald lake ripple rings
+  const rippleMatA = new THREE.MeshBasicMaterial({
+    color: 0x8be6ea,
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.42,
     side: THREE.DoubleSide,
   });
-  const ripple = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.9, 48), rippleMat);
-  ripple.rotation.x = -Math.PI / 2;
-  ripple.position.y = 0.032;
-  group.add(ripple);
+  const rippleA = new THREE.Mesh(new THREE.RingGeometry(0.95, 0.985, 56), rippleMatA);
+  rippleA.rotation.x = -Math.PI / 2;
+  rippleA.position.set(0, 0.03, -0.02);
+  group.add(rippleA);
 
-  const lotusMat = new THREE.MeshStandardMaterial({ color: 0xf48fb1, roughness: 0.6 });
-  const padMat = new THREE.MeshStandardMaterial({ color: 0x3b8c52, roughness: 0.75 });
-  for (const [x, z] of [
-    [0.74, 0.64],
-    [-0.78, 0.68],
-    [0.86, -0.44],
-  ]) {
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.01, 12), padMat);
-    pad.position.set(x, 0.032, z);
+  const rippleMatB = new THREE.MeshBasicMaterial({
+    color: 0x72d4dc,
+    transparent: true,
+    opacity: 0.3,
+    side: THREE.DoubleSide,
+  });
+  const rippleB = new THREE.Mesh(new THREE.RingGeometry(0.95, 0.98, 56), rippleMatB);
+  rippleB.rotation.x = -Math.PI / 2;
+  rippleB.position.set(0, 0.029, -0.02);
+  group.add(rippleB);
+
+  // Floating Lake Beratan emerald lotus pads & pink/cream blossoms strictly out in the water
+  const lotusPinkMat = new THREE.MeshStandardMaterial({ color: 0xf48fb1, roughness: 0.55 });
+  const lotusCreamMat = new THREE.MeshStandardMaterial({ color: 0xfff2d6, roughness: 0.55 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x2f7d47, roughness: 0.75 });
+  for (const [x, z, pink] of [
+    [0.86, 0.68, true],
+    [-0.88, 0.66, true],
+    [0.98, -0.44, false],
+    [-0.96, -0.48, true],
+    [0.18, -1.08, false],
+  ] as [number, number, boolean][]) {
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.012, 12), padMat);
+    pad.position.set(x, 0.031, z);
     group.add(pad);
-    const flower = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.04, 6), lotusMat);
-    flower.position.set(x, 0.05, z);
+
+    const flower = new THREE.Mesh(
+      new THREE.ConeGeometry(0.034, 0.044, 6),
+      pink ? lotusPinkMat : lotusCreamMat
+    );
+    flower.position.set(x, 0.052, z);
     group.add(flower);
   }
 
   return {
     group,
     setLighting: (mode) => {
+      currentMode = mode;
       applyNightMaterials(nightMats, mode);
-      templeUplight.intensity = mode === "night" ? 2.4 : mode === "sunset" ? 0.9 : 0.0;
+      applyStoneMood(mode);
+      const warm = mode === "night" ? 2.6 : mode === "sunset" ? 1.15 : 0.0;
+      uplightLeft.intensity = warm;
+      uplightRight.intensity = warm;
+      spireRimLight.intensity = mode === "night" ? 1.55 : mode === "sunset" ? 0.55 : 0.0;
+      rippleMatA.color.setHex(mode === "night" ? 0xffcb78 : 0x8be6ea);
     },
     update: (elapsed) => {
-      const cycle = (elapsed * 0.35) % 1;
-      ripple.scale.setScalar(0.95 + cycle * 0.28);
-      rippleMat.opacity = (1 - cycle) * 0.48;
+      const cA = (elapsed * 0.32) % 1;
+      rippleA.scale.setScalar(0.98 + cA * 0.26);
+      rippleMatA.opacity = (1 - cA) * 0.42;
+
+      const cB = (elapsed * 0.32 + 0.5) % 1;
+      rippleB.scale.setScalar(0.98 + cB * 0.26);
+      rippleMatB.opacity = (1 - cB) * 0.34;
+
       if (waterMesh) {
         waterMesh.position.y = 0.01 + Math.sin(elapsed * 1.8) * 0.004;
       }
     },
-    dispose: () => disposeGroup(group),
+    dispose: () => {
+      mounted.cancel();
+      disposeGroup(group);
+    },
   };
 }

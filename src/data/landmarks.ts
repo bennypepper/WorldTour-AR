@@ -58,7 +58,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "spire",
-        position: [0, 2.28, 0],
+        position: [0, 4.32, 0],
         title: { id: "Puncak Spire 200m", en: "200m Telescopic Spire" },
         detail: {
           id: "Puncak bajanya berdiri lebih dari 200 meter dan memancarkan lampu suar yang terlihat hingga 95 km.",
@@ -67,7 +67,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "setbacks",
-        position: [0.18, 1.12, 0.16],
+        position: [0.22, 2.15, 0.22],
         title: { id: "Pola Spiral 27 Tingkat", en: "27 Spiral Setbacks" },
         detail: {
           id: "Bentuk denah huruf Y dengan undakan spiral memecah pusaran angin gurun agar gedung tetap stabil.",
@@ -76,7 +76,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "plaza",
-        position: [0.48, 0.12, 0.36],
+        position: [0.58, 0.18, 0.48],
         title: { id: "Inspirasi Bunga Hymenocallis", en: "Hymenocallis Flower Plan" },
         detail: {
           id: "Tiga sayap dasar gedung terinspirasi dari kelopak bunga lili gurun Hymenocallis.",
@@ -168,7 +168,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "clock",
-        position: [0.08, 1.44, 0.28],
+        position: [0, 1.7, 0.22],
         title: { id: "Empat Wajah Jam 7m", en: "Four 7m Clock Dials" },
         detail: {
           id: "Setiap dial terbuat dari 312 keping kaca opal dengan jarum menit sepanjang 4,2 meter.",
@@ -177,7 +177,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "belfry",
-        position: [0.08, 1.82, 0.24],
+        position: [0, 2.22, 0.14],
         title: { id: "Ruang Lonceng Agung", en: "The Great Bell Belfry" },
         detail: {
           id: "Lonceng Big Ben seberat 13,7 ton berdentang di nada E natural setiap pergantian jam.",
@@ -186,7 +186,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "spire-lantern",
-        position: [0.08, 2.26, -0.05],
+        position: [0, 2.55, -0.06],
         title: { id: "Lentera Ayrton", en: "Ayrton Light Lantern" },
         detail: {
           id: "Lampu di puncak menara menyala ketika salah satu majelis Parlemen Inggris sedang bersidang malam hari.",
@@ -938,7 +938,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "watchtower",
-        position: [0.06, 1.26, 0.04],
+        position: [0.06, 0.52, -0.04],
         title: { id: "Menara Pengawas & Sinyal Asap", en: "Beacon Watchtower" },
         detail: {
           id: "Prajurit mengirim peringatan jarak jauh dengan asap di siang hari dan api obor di malam hari.",
@@ -947,7 +947,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "battlements",
-        position: [0.54, 0.46, -0.22],
+        position: [0.46, 0.38, 0.24],
         title: { id: "Benteng Berundak Dinasti Ming", en: "Ming Crenellated Ramparts" },
         detail: {
           id: "Adukan kapur dicampur bubur beras ketan menciptakan perekat batu bata yang tahan gempa berabad-abad.",
@@ -956,7 +956,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "ridge",
-        position: [-0.56, 0.46, 0.34],
+        position: [-0.48, 0.34, 0.22],
         title: { id: "Jalur Punggung Pegunungan", en: "Mountain Ridge Alignment" },
         detail: {
           id: "Tembok mengikuti kontur terjal pegunungan agar memanfaatkan tebing alami sebagai pertahanan tambahan.",
@@ -1048,7 +1048,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "pukao",
-        position: [0, 1.56, 0.02],
+        position: [0.02, 1.46, -0.02],
         title: { id: "Mahkota Batu Merah Pukao", en: "Red Scoria Pukao Topknot" },
         detail: {
           id: "Beberapa Moai mengenakan silinder batu scoria merah di kepala yang melambangkan sanggul rambut bangsawan.",
@@ -1057,7 +1057,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "brow",
-        position: [0, 1.18, 0.24],
+        position: [0, 1.12, 0.22],
         title: { id: "Alis Tajam & Mata Karang", en: "Deep Brow & Coral Eyes" },
         detail: {
           id: "Saat dipasang di altar ahu, rongga mata Moai diisi karang putih dan obsidian untuk 'membangkitkan' arwah leluhur.",
@@ -1066,7 +1066,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "torso",
-        position: [0, 0.56, 0.22],
+        position: [0, 0.48, 0.22],
         title: { id: "Tubuh & Tangan Terukir", en: "Carved Torso & Hands" },
         detail: {
           id: "Di bawah bahunya terdapat tangan panjang terlipat di perut dan petroglif simbolis di punggung.",
@@ -1158,7 +1158,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "shells",
-        position: [0.16, 0.84, -0.14],
+        position: [0.06, 0.74, -0.06],
         title: { id: "Cangkang Geometri Bola", en: "Spherical Shell Vaults" },
         detail: {
           id: "Solusi cerdas Jørn Utzon mengambil semua kurva atap dari satu jari-jari bola agar rusuk beton bisa dicetak seragam.",
@@ -1167,7 +1167,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "tiles",
-        position: [-0.22, 0.68, 0.22],
+        position: [-0.44, 0.52, 0.16],
         title: { id: "1 Juta Ubin Swedia", en: "1 Million Ceramic Tiles" },
         detail: {
           id: "Pola chevron ubin putih mengkilap dan krem matte membuat layar berkilau lembut tanpa menyilaukan mata.",
@@ -1176,7 +1176,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "harbour",
-        position: [0.76, 0.08, 0.72],
+        position: [0.72, 0.08, 0.68],
         title: { id: "Pendingin Air Laut Alami", en: "Seawater Cooling System" },
         detail: {
           id: "Sistem AC gedung mengalirkan air dingin langsung dari Pelabuhan Sydney melalui pipa sepanjang 35 km.",
@@ -1598,7 +1598,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "dome",
-        position: [0, 1.38, -0.14],
+        position: [0.01, 1.04, -0.17],
         title: { id: "Kubah Bawang Ganda 35m", en: "35m Double Onion Dome" },
         detail: {
           id: "Kubah marmer putih berbentuk bawang dihiasi finial teratai berlapis perunggu emas di puncaknya.",
@@ -1607,7 +1607,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "minarets",
-        position: [0.62, 0.86, 0.38],
+        position: [0.59, 0.72, 0.49],
         title: { id: "4 Menara Miring ke Luar", en: "4 Outward-Leaning Minarets" },
         detail: {
           id: "Keempat menara sengaja dibuat sedikit miring ke arah luar agar jika terjadi gempa tidak menimpa makam utama.",
@@ -1616,7 +1616,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "pool",
-        position: [0, 0.08, 0.76],
+        position: [0, 0.07, 0.86],
         title: { id: "Kolam Cermin Charbagh", en: "Charbagh Reflecting Pool" },
         detail: {
           id: "Taman simetris Persia memantulkan siluet sempurna Taj Mahal di permukaan airnya.",
@@ -1708,7 +1708,7 @@ export const LANDMARKS: Landmark[] = [
     hotspots: [
       {
         id: "meru",
-        position: [-0.14, 1.48, -0.14],
+        position: [0, 1.38, -0.02],
         title: { id: "Atap Meru 11 Tingkat", en: "11-Tiered Meru Pagoda" },
         detail: {
           id: "Sebelas tingkat atap ijuk hitam melambangkan penghormatan tertinggi kepada Dewa Siwa dan Dewi Danu.",
@@ -1717,7 +1717,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "candi-bentar",
-        position: [0.38, 0.38, 0.34],
+        position: [0, 0.42, 0.56],
         title: { id: "Candi Bentar Khas Bali", en: "Balinese Candi Bentar Gate" },
         detail: {
           id: "Gerbang terbelah simetris melambangkan keseimbangan antara dunia sekala (nyata) dan niskala (spiritual).",
@@ -1726,7 +1726,7 @@ export const LANDMARKS: Landmark[] = [
       },
       {
         id: "lake",
-        position: [-0.78, 0.08, 0.72],
+        position: [-0.86, 0.08, 0.72],
         title: { id: "Danau Beratan & Sistem Subak", en: "Lake Beratan & Subak Irrigation" },
         detail: {
           id: "Danau kaldera di ketinggian 1.200 m ini menjadi sumber air utama sistem irigasi Subak Bali Tengah.",

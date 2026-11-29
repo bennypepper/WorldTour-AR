@@ -17,6 +17,11 @@ function getSharedGltfLoader(): GLTFLoader {
   return sharedLoader;
 }
 
+export interface LoadedGlbInfo {
+  size: THREE.Vector3;
+  box: THREE.Box3;
+}
+
 export interface MountGlbOptions {
   url: string;
   parent: THREE.Group;
@@ -32,10 +37,12 @@ export interface MountGlbOptions {
   rotationY?: number;
   /** Convert MeshBasicMaterial (e.g. KHR_materials_unlit) to real PBR MeshStandardMaterial */
   forceStandardPbr?: boolean;
-  /** Optional roughness/metalness clamp for cleaner studio look */
+  /** Optional roughness/metalness clamps for cleaner studio look */
   roughnessFloor?: number;
-  /** Optional subtle night-emissive tint material list */
-  onMeshLoaded?: (root: THREE.Group) => void;
+  roughnessCeil?: number;
+  metalnessCeil?: number;
+  /** Optional callback after the normalized GLB wrapper is attached to parent */
+  onMeshLoaded?: (root: THREE.Group, info: LoadedGlbInfo) => void;
 }
 
 /**
@@ -86,6 +93,12 @@ export function mountNormalizedGlb(opts: MountGlbOptions): {
             if (opts.roughnessFloor !== undefined) {
               mat.roughness = Math.max(mat.roughness, opts.roughnessFloor);
             }
+            if (opts.roughnessCeil !== undefined) {
+              mat.roughness = Math.min(mat.roughness, opts.roughnessCeil);
+            }
+            if (opts.metalnessCeil !== undefined) {
+              mat.metalness = Math.min(mat.metalness, opts.metalnessCeil);
+            }
           }
           return mat;
         });
@@ -121,7 +134,11 @@ export function mountNormalizedGlb(opts: MountGlbOptions): {
 
       loadedRoot = wrapper;
       opts.parent.add(wrapper);
-      opts.onMeshLoaded?.(wrapper);
+      wrapper.updateMatrixWorld(true);
+      const mountedBox = new THREE.Box3().setFromObject(wrapper);
+      const mountedSize = new THREE.Vector3();
+      mountedBox.getSize(mountedSize);
+      opts.onMeshLoaded?.(wrapper, { size: mountedSize, box: mountedBox });
       if (typeof opts.parent.userData.onBoundsUpdated === "function") {
         (opts.parent.userData.onBoundsUpdated as () => void)();
       }

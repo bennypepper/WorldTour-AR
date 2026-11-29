@@ -1,363 +1,521 @@
 import * as THREE from "three";
 import {
   applyNightMaterials,
-  createClockDialTexture,
   createDioramaPlinth,
   createMiniTree,
-  createStoneTexture,
-  createWindowGridTexture,
   disposeGroup,
   type BuiltLandmark,
   type NightMatEntry,
 } from "@/lib/three/materials";
 import { mountNormalizedGlb } from "@/lib/three/glbHelper";
+import type { LightingMode } from "@/types/worldtour";
 
 /**
  * 01 — BURJ KHALIFA (Dubai, UAE)
- * Upgraded Procedural: brighter reflective glass (PMREM-ready), aluminum vertical mullions, spiral setbacks & fountain plaza.
+ * HYBRID: Optimized Draco+WebP `burj-khalifa.glb` (74 KB) mounted at dramatic soaring height (4.45 units)
+ * atop a custom Downtown Dubai diorama with tiered travertine island, turquoise Burj Lake,
+ * choreographed animated Dubai Fountain arcs, waterfront pavilions, date palms, and night uplighting.
  */
 export function buildBurjKhalifa(): BuiltLandmark {
   const group = new THREE.Group();
   const nightMats: NightMatEntry[] = [];
+  let currentMode: LightingMode = "day";
 
   const { group: plinth } = createDioramaPlinth({
-    topColor: 0xe6dcc8,
-    rimColor: 0x162544,
+    topColor: 0xe8dfd0,
+    rimColor: 0x142442,
+    radius: 1.32,
   });
   group.add(plinth);
 
-  const poolMat = new THREE.MeshStandardMaterial({
-    color: 0x24a8cb,
-    roughness: 0.12,
-    metalness: 0.28,
+  const stoneMat = new THREE.MeshStandardMaterial({
+    color: 0xf0e9dc,
+    roughness: 0.68,
+    metalness: 0.04,
   });
-  const pool = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.02, 48), poolMat);
-  pool.position.y = 0.03;
-  group.add(pool);
+  const warmStoneMat = new THREE.MeshStandardMaterial({
+    color: 0xdccfb9,
+    roughness: 0.74,
+    metalness: 0.04,
+  });
+  const trimMetalMat = new THREE.MeshStandardMaterial({
+    color: 0xd9e3ee,
+    roughness: 0.28,
+    metalness: 0.75,
+  });
 
-  const island = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.56, 0.62, 0.06, 24),
-    new THREE.MeshStandardMaterial({ color: 0xede6d9, roughness: 0.7 })
-  );
-  island.position.y = 0.05;
-  group.add(island);
-
-  // Brighter sunlit silver-blue curtain wall so daylight reads gleaming instead of dark
-  const winTex = createWindowGridTexture("#8BC1E2", "#FFF4C8", 10, 28);
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0xe5f4ff,
-    map: winTex.map,
-    emissive: new THREE.Color(0xffe7a8),
-    emissiveMap: winTex.emissiveMap,
-    emissiveIntensity: 0.08,
-    roughness: 0.2,
-    metalness: 0.62,
+  // Turquoise Burj Lake / Dubai Fountain Lagoon
+  const poolMat = new THREE.MeshStandardMaterial({
+    color: 0x1ea8cc,
+    roughness: 0.11,
+    metalness: 0.3,
+    emissive: new THREE.Color(0x0a5670),
+    emissiveIntensity: 0.04,
   });
   nightMats.push({
-    material: glassMat,
-    dayIntensity: 0.08,
-    sunsetIntensity: 0.5,
-    nightIntensity: 1.45,
+    material: poolMat,
+    dayIntensity: 0.04,
+    sunsetIntensity: 0.18,
+    nightIntensity: 0.42,
   });
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.024, 56), poolMat);
+  pool.position.y = 0.032;
+  pool.receiveShadow = true;
+  group.add(pool);
 
-  const trimMat = new THREE.MeshStandardMaterial({
-    color: 0xf0f5fa,
-    roughness: 0.22,
-    metalness: 0.82,
-  });
+  // Crisp travertine lakeside promenade curb ring
+  const lakeCurb = new THREE.Mesh(new THREE.TorusGeometry(1.065, 0.017, 10, 64), warmStoneMat);
+  lakeCurb.rotation.x = Math.PI / 2;
+  lakeCurb.position.y = 0.042;
+  group.add(lakeCurb);
 
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.185, 1.72, 6), glassMat);
-  core.position.y = 0.92;
-  core.castShadow = true;
-  group.add(core);
+  // Tiered circular travertine & marble island podium supporting the Y-shaped tower footprint (r <= 0.412)
+  const lowerIsland = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.56, 0.60, 0.046, 36),
+    warmStoneMat
+  );
+  lowerIsland.position.y = 0.05;
+  lowerIsland.receiveShadow = true;
+  group.add(lowerIsland);
 
-  const wingHeights = [
-    [0.4, 0.7, 1.0, 1.3, 1.56],
-    [0.5, 0.8, 1.12, 1.4, 1.66],
-    [0.6, 0.9, 1.22, 1.5, 1.74],
-  ];
+  const upperIsland = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.49, 0.53, 0.026, 36),
+    stoneMat
+  );
+  upperIsland.position.y = 0.078;
+  upperIsland.receiveShadow = true;
+  group.add(upperIsland);
 
-  for (let w = 0; w < 3; w++) {
-    const angle = (w * Math.PI * 2) / 3 + Math.PI / 6;
-    const tiers = wingHeights[w];
-    tiers.forEach((h, idx) => {
-      const dist = 0.285 - idx * 0.046;
-      const radius = 0.108 - idx * 0.013;
-      const cx = Math.cos(angle) * dist;
-      const cz = Math.sin(angle) * dist;
-
-      const tier = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius * 0.92, radius, h, 14),
-        glassMat
-      );
-      tier.position.set(cx, h / 2 + 0.06, cz);
-      tier.castShadow = true;
-      group.add(tier);
-
-      // Vertical silver-aluminum exterior mullion rib
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.014, h, 0.014), trimMat);
-      fin.position.set(
-        cx + Math.cos(angle) * radius * 0.96,
-        h / 2 + 0.06,
-        cz + Math.sin(angle) * radius * 0.96
-      );
-      group.add(fin);
-
-      const cap = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius * 0.97, radius * 0.97, 0.02, 14),
-        trimMat
-      );
-      cap.position.set(cx, h + 0.06, cz);
-      group.add(cap);
-    });
+  // Sleek pedestrian promenade bridges crossing the Burj Lake
+  for (const angle of [0.95, Math.PI + 0.95]) {
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.022, 0.11), stoneMat);
+    bridge.position.set(Math.cos(angle) * 0.81, 0.056, Math.sin(angle) * 0.81);
+    bridge.rotation.y = -angle;
+    bridge.receiveShadow = true;
+    group.add(bridge);
   }
 
-  const upperTube = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.075, 0.3, 12), trimMat);
-  upperTube.position.y = 1.92;
-  group.add(upperTube);
-
-  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.022, 0.32, 10), trimMat);
-  spire.position.y = 2.2;
-  group.add(spire);
-
-  const beaconMat = new THREE.MeshStandardMaterial({
-    color: 0xff5a36,
-    emissive: new THREE.Color(0xff4220),
-    emissiveIntensity: 0.6,
+  // Animated Dubai Fountain Choreographed Water Arcs (strictly inside open lagoon r = 0.76..0.88)
+  const fountainJetMat = new THREE.MeshStandardMaterial({
+    color: 0xe6f9ff,
+    emissive: new THREE.Color(0x88e6ff),
+    emissiveIntensity: 0.18,
+    roughness: 0.12,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.84,
   });
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), beaconMat);
-  beacon.position.y = 2.38;
-  group.add(beacon);
+  nightMats.push({
+    material: fountainJetMat,
+    dayIntensity: 0.18,
+    sunsetIntensity: 0.75,
+    nightIntensity: 1.85,
+  });
 
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.25;
-    const palm = createMiniTree("palm", 0.72);
-    palm.position.set(Math.cos(a) * 1.05, 0.02, Math.sin(a) * 1.05);
+  const nozzleRingMat = new THREE.MeshStandardMaterial({
+    color: 0xbef2ff,
+    emissive: new THREE.Color(0x52d1ff),
+    emissiveIntensity: 0.12,
+    roughness: 0.25,
+  });
+  nightMats.push({
+    material: nozzleRingMat,
+    dayIntensity: 0.12,
+    sunsetIntensity: 0.7,
+    nightIntensity: 1.6,
+  });
+
+  const fountainPlumes: { mesh: THREE.Mesh; baseH: number; phase: number }[] = [];
+  const plumeGeo = new THREE.CylinderGeometry(0.006, 0.022, 1, 8);
+  const nozzleGeo = new THREE.TorusGeometry(0.032, 0.006, 6, 16);
+
+  // Inner choreographed fountain ring (12 jets, skipping bridge sectors)
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.18;
+    // Keep clear of pedestrian bridges at 0.95 and 4.09 rad
+    const d1 = Math.abs(Math.atan2(Math.sin(a - 0.95), Math.cos(a - 0.95)));
+    const d2 = Math.abs(Math.atan2(Math.sin(a - (Math.PI + 0.95)), Math.cos(a - (Math.PI + 0.95))));
+    if (d1 < 0.26 || d2 < 0.26) continue;
+
+    const r = i % 2 === 0 ? 0.76 : 0.86;
+    const fx = Math.cos(a) * r;
+    const fz = Math.sin(a) * r;
+
+    const nozzle = new THREE.Mesh(nozzleGeo, nozzleRingMat);
+    nozzle.rotation.x = Math.PI / 2;
+    nozzle.position.set(fx, 0.046, fz);
+    group.add(nozzle);
+
+    const baseH = i % 2 === 0 ? 0.26 : 0.19;
+    const plume = new THREE.Mesh(plumeGeo, fountainJetMat);
+    plume.scale.set(1, baseH, 1);
+    plume.position.set(fx, 0.045 + baseH * 0.5, fz);
+    // Subtle inward arc tilt toward tower plaza
+    plume.rotation.z = Math.cos(a) * 0.14;
+    plume.rotation.x = -Math.sin(a) * 0.14;
+    group.add(plume);
+    fountainPlumes.push({ mesh: plume, baseH, phase: i * 0.55 });
+  }
+
+  // Subtle modern Downtown Dubai waterfront pavilions strictly on outer promenade (r = 1.13)
+  const pavGlassMat = new THREE.MeshStandardMaterial({
+    color: 0x5c8fb0,
+    emissive: new THREE.Color(0xffe09e),
+    emissiveIntensity: 0.12,
+    roughness: 0.22,
+    metalness: 0.45,
+  });
+  nightMats.push({
+    material: pavGlassMat,
+    dayIntensity: 0.12,
+    sunsetIntensity: 0.72,
+    nightIntensity: 1.65,
+  });
+
+  for (const angle of [2.82, 5.96]) {
+    const pav = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.072, 0.22), pavGlassMat);
+    body.position.y = 0.062;
+    body.castShadow = true;
+    pav.add(body);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.014, 0.255), stoneMat);
+    canopy.position.y = 0.104;
+    canopy.castShadow = true;
+    pav.add(canopy);
+    pav.position.set(Math.cos(angle) * 1.135, 0, Math.sin(angle) * 1.135);
+    pav.rotation.y = -angle;
+    group.add(pav);
+  }
+
+  // Landscaped date palms inside travertine planters along outer promenade (clear of bridges & pavilions)
+  const planterGeo = new THREE.CylinderGeometry(0.055, 0.062, 0.032, 12);
+  for (const a of [0.22, 1.68, 2.25, 3.40, 4.78, 5.38]) {
+    const px = Math.cos(a) * 1.145;
+    const pz = Math.sin(a) * 1.145;
+    const planter = new THREE.Mesh(planterGeo, warmStoneMat);
+    planter.position.set(px, 0.04, pz);
+    group.add(planter);
+
+    const palm = createMiniTree("palm", 0.64);
+    palm.position.set(px, 0.048, pz);
     group.add(palm);
   }
 
+  // Illuminated waterfront promenade bollard lights
+  const bollardGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3d4,
+    emissive: new THREE.Color(0xffd278),
+    emissiveIntensity: 0.15,
+    roughness: 0.25,
+  });
+  nightMats.push({
+    material: bollardGlowMat,
+    dayIntensity: 0.15,
+    sunsetIntensity: 0.9,
+    nightIntensity: 2.1,
+  });
+  const bollardGeo = new THREE.CylinderGeometry(0.011, 0.013, 0.055, 6);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.08;
+    const b = new THREE.Mesh(bollardGeo, bollardGlowMat);
+    b.position.set(Math.cos(a) * 1.08, 0.055, Math.sin(a) * 1.08);
+    group.add(b);
+  }
+
+  // Pulsing Red Aircraft Warning Beacon at spire tip (placed upfront so Box3 framing locks immediately)
+  const TOWER_BASE_Y = 0.088;
+  const TOWER_HEIGHT = 4.45;
+  const SPIRE_TOP_Y = TOWER_BASE_Y + TOWER_HEIGHT; // 4.538
+
+  const beaconMat = new THREE.MeshStandardMaterial({
+    color: 0xff5a36,
+    emissive: new THREE.Color(0xff3818),
+    emissiveIntensity: 0.7,
+    roughness: 0.2,
+  });
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), beaconMat);
+  beacon.position.set(0, SPIRE_TOP_Y + 0.014, 0);
+  group.add(beacon);
+
+  // Architectural Night Facade Uplights (off in Day, glowing dramatically in Sunset/Night)
+  const uplightWarm = new THREE.PointLight(0xffdfb0, 0, 5.2, 1.35);
+  uplightWarm.position.set(0.62, 0.85, 0.62);
+  group.add(uplightWarm);
+
+  const uplightCool = new THREE.PointLight(0x9ed8ff, 0, 5.8, 1.3);
+  uplightCool.position.set(-0.55, 2.35, 0.55);
+  group.add(uplightCool);
+
+  // Subtle decorative base collar ring for visual polish around tower entrance
+  const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.008, 8, 48), trimMetalMat);
+  baseRing.rotation.x = Math.PI / 2;
+  baseRing.position.y = 0.092;
+  group.add(baseRing);
+
+  // Mount optimized Draco+WebP Burj Khalifa .glb (74 KB) at dramatic soaring height
+  const mounted = mountNormalizedGlb({
+    url: "/models/burj-khalifa.glb",
+    parent: group,
+    targetHeight: TOWER_HEIGHT,
+    baseY: TOWER_BASE_Y,
+    rotationY: 0.42,
+    roughnessFloor: 0.18,
+    metalnessCeil: 0.72,
+    onMeshLoaded: (wrapper, info) => {
+      // Lock beacon cleanly onto exact spire needle apex
+      beacon.position.y = info.box.max.y + 0.014;
+
+      // Wire material-aware architectural night illumination onto the GLB's PBR glass, metal & concrete
+      wrapper.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+          const name = (mat.name || "").toLowerCase();
+          const isGlass = name.includes("windo");
+          const isConcrete = name.includes("concrete");
+
+          if (isGlass) {
+            mat.color.lerp(new THREE.Color(0xeaf5ff), 0.14);
+            mat.emissive.setHex(0xffe4b5);
+            if (mat.map && !mat.emissiveMap) mat.emissiveMap = mat.map;
+            nightMats.push({
+              material: mat,
+              dayIntensity: 0.04,
+              sunsetIntensity: 0.36,
+              nightIntensity: 0.92,
+            });
+          } else if (isConcrete) {
+            mat.emissive.setHex(0xffdfb0);
+            if (mat.map && !mat.emissiveMap) mat.emissiveMap = mat.map;
+            nightMats.push({
+              material: mat,
+              dayIntensity: 0.0,
+              sunsetIntensity: 0.12,
+              nightIntensity: 0.24,
+            });
+          } else {
+            // Sleek silver spire & aluminum mullions — subtle cool architectural rim glow at night
+            mat.emissive.setHex(0xa8d4ff);
+            nightMats.push({
+              material: mat,
+              dayIntensity: 0.0,
+              sunsetIntensity: 0.1,
+              nightIntensity: 0.24,
+            });
+          }
+        }
+      });
+      applyNightMaterials(nightMats, currentMode);
+    },
+  });
+
+  const applyLights = (mode: LightingMode) => {
+    currentMode = mode;
+    applyNightMaterials(nightMats, mode);
+    uplightWarm.intensity = mode === "night" ? 3.2 : mode === "sunset" ? 1.4 : 0;
+    uplightCool.intensity = mode === "night" ? 2.6 : mode === "sunset" ? 0.9 : 0;
+  };
+
   return {
     group,
-    setLighting: (mode) => applyNightMaterials(nightMats, mode),
+    setLighting: applyLights,
     update: (elapsed, mode) => {
       const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.2);
-      beaconMat.emissiveIntensity = mode === "night" ? 0.9 + pulse * 2.2 : 0.3 + pulse * 0.6;
+      beaconMat.emissiveIntensity = mode === "night" ? 1.1 + pulse * 2.4 : 0.35 + pulse * 0.65;
+
+      // Choreographed Dubai Fountain wave motion
+      for (const f of fountainPlumes) {
+        const wave = 0.62 + 0.46 * Math.sin(elapsed * 2.6 + f.phase);
+        const h = f.baseH * wave;
+        f.mesh.scale.y = h;
+        f.mesh.position.y = 0.045 + h * 0.5;
+      }
     },
-    dispose: () => disposeGroup(group),
+    dispose: () => {
+      mounted.cancel();
+      disposeGroup(group);
+    },
   };
 }
 
 /**
  * 02 — BIG BEN / ELIZABETH TOWER (London, UK)
- * Upgraded Procedural: Thames water clipped cleanly inside plinth disc, Gothic lancet ribs, arched belfry louvers, corner pinnacles.
+ * HYBRID: Optimized Draco+WebP `big-ben.glb` (90 KB, 21.5k tris — razor-sharp Gothic Revival
+ * Elizabeth Tower with 4 golden clock dials, properly seated dormered slate spire, zero colliding
+ * side wing!) mounted atop a custom River Thames & Victoria Embankment diorama with Victorian lamps.
  */
 export function buildBigBen(): BuiltLandmark {
   const group = new THREE.Group();
   const nightMats: NightMatEntry[] = [];
+  let currentMode: LightingMode = "day";
+
+  const TZ = -0.06;
+  const TERRACE_Y = 0.062;
+  const TOWER_HEIGHT = 2.72;
 
   const { group: plinth } = createDioramaPlinth({
-    topColor: 0x7c9a6e,
+    topColor: 0x6f8f63,
     rimColor: 0x1e355e,
   });
   group.add(plinth);
 
-  // Thames river cleanly clipped to circular plinth chord (zero overhanging box!)
+  // River Thames cleanly clipped to circular plinth chord (+Z front edge)
   const thamesShape = new THREE.Shape();
-  const R = 1.21;
-  const chordY = 0.58;
-  const startAngle = Math.asin(chordY / R);
+  const R = 1.215;
+  const chordZ = 0.58;
+  const startAngle = Math.asin(chordZ / R);
   const endAngle = Math.PI - startAngle;
   thamesShape.absarc(0, 0, R, startAngle, endAngle, false);
   thamesShape.closePath();
-  const thamesGeo = new THREE.ShapeGeometry(thamesShape, 32);
+  const thamesGeo = new THREE.ShapeGeometry(thamesShape, 36);
   thamesGeo.rotateX(Math.PI / 2);
-  const thames = new THREE.Mesh(
-    thamesGeo,
-    new THREE.MeshStandardMaterial({
-      color: 0x2b6a8f,
-      roughness: 0.16,
-      metalness: 0.28,
-      side: THREE.DoubleSide,
-    })
-  );
+  const thamesMat = new THREE.MeshStandardMaterial({
+    color: 0x25658a,
+    roughness: 0.14,
+    metalness: 0.32,
+    side: THREE.DoubleSide,
+  });
+  const thames = new THREE.Mesh(thamesGeo, thamesMat);
   thames.position.y = 0.032;
   group.add(thames);
 
-  const stoneTex = createStoneTexture("#D9BD8B", "rgba(110,82,42,0.28)", 22);
   const stoneMat = new THREE.MeshStandardMaterial({
-    color: 0xe8d0a4,
-    map: stoneTex,
+    color: 0xe3cfa7,
     roughness: 0.76,
   });
-  const darkStoneMat = new THREE.MeshStandardMaterial({
-    color: 0xb08e59,
-    roughness: 0.82,
+  const trimStoneMat = new THREE.MeshStandardMaterial({
+    color: 0xcab082,
+    roughness: 0.8,
   });
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xdfb245,
-    roughness: 0.3,
-    metalness: 0.78,
+  const ironMat = new THREE.MeshStandardMaterial({
+    color: 0x222c38,
+    roughness: 0.45,
+    metalness: 0.65,
   });
-  const slateMat = new THREE.MeshStandardMaterial({
-    color: 0x324257,
-    roughness: 0.5,
-    metalness: 0.28,
-  });
-
-  // Adjacent Palace of Westminster wing
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.54, 0.42), stoneMat);
-  wing.position.set(-0.5, 0.29, -0.05);
-  wing.castShadow = true;
-  group.add(wing);
-  const wingRoof = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.22, 4), slateMat);
-  wingRoof.rotation.y = Math.PI / 4;
-  wingRoof.scale.set(1.45, 1, 0.9);
-  wingRoof.position.set(-0.5, 0.66, -0.05);
-  group.add(wingRoof);
-
-  // Main Tower Shaft
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.24, 0.46), stoneMat);
-  shaft.position.set(0.08, 0.64, -0.05);
-  shaft.castShadow = true;
-  group.add(shaft);
-
-  // Gothic corner buttresses + vertical lancet window ribs
-  for (const dx of [-0.23, 0.23]) {
-    for (const dz of [-0.23, 0.23]) {
-      const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.058, 1.28, 0.058), darkStoneMat);
-      buttress.position.set(0.08 + dx, 0.66, -0.05 + dz);
-      group.add(buttress);
-    }
-  }
-  for (const m of [-0.11, 0, 0.11]) {
-    const mullionF = new THREE.Mesh(new THREE.BoxGeometry(0.022, 1.12, 0.48), darkStoneMat);
-    mullionF.position.set(0.08 + m, 0.64, -0.05);
-    group.add(mullionF);
-    const mullionS = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.12, 0.022), darkStoneMat);
-    mullionS.position.set(0.08, 0.64, -0.05 + m);
-    group.add(mullionS);
-  }
-
-  // Overhanging Clock Room housing
-  const clockBox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.56), stoneMat);
-  clockBox.position.set(0.08, 1.44, -0.05);
-  clockBox.castShadow = true;
-  group.add(clockBox);
-
-  for (const y of [1.22, 1.66]) {
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.038, 0.6), goldMat);
-    trim.position.set(0.08, y, -0.05);
-    group.add(trim);
-  }
-
-  // 4 Gothic corner pinnacles at clock gallery
-  for (const dx of [-0.26, 0.26]) {
-    for (const dz of [-0.26, 0.26]) {
-      const pin = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.18, 4), goldMat);
-      pin.position.set(0.08 + dx, 1.77, -0.05 + dz);
-      group.add(pin);
-    }
-  }
-
-  // 4 Illuminated Clock Dials + Animated Hands
-  const dialTex = createClockDialTexture();
-  const dialMat = new THREE.MeshStandardMaterial({
-    map: dialTex,
-    emissive: new THREE.Color(0xffe7aa),
-    emissiveMap: dialTex,
-    emissiveIntensity: 0.16,
-    roughness: 0.3,
+  const lampGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3cf,
+    emissive: new THREE.Color(0xffcf6e),
+    emissiveIntensity: 0.2,
+    roughness: 0.2,
   });
   nightMats.push({
-    material: dialMat,
-    dayIntensity: 0.16,
-    sunsetIntensity: 0.65,
-    nightIntensity: 1.4,
-  });
-
-  const handMat = new THREE.MeshStandardMaterial({ color: 0x16222b, roughness: 0.4 });
-  const minuteHands: THREE.Object3D[] = [];
-
-  const faces: { pos: [number, number, number]; rotY: number }[] = [
-    { pos: [0.08, 1.44, 0.235], rotY: 0 },
-    { pos: [0.08, 1.44, -0.335], rotY: Math.PI },
-    { pos: [0.365, 1.44, -0.05], rotY: Math.PI / 2 },
-    { pos: [-0.205, 1.44, -0.05], rotY: -Math.PI / 2 },
-  ];
-
-  for (const f of faces) {
-    const faceGroup = new THREE.Group();
-    faceGroup.position.set(...f.pos);
-    faceGroup.rotation.y = f.rotY;
-
-    const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.35), dialMat);
-    faceGroup.add(dial);
-
-    const hourPivot = new THREE.Group();
-    hourPivot.position.z = 0.008;
-    const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.095, 0.006), handMat);
-    hourHand.position.y = 0.04;
-    hourPivot.add(hourHand);
-    hourPivot.rotation.z = -Math.PI * 0.35;
-    faceGroup.add(hourPivot);
-
-    const minPivot = new THREE.Group();
-    minPivot.position.z = 0.012;
-    const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.135, 0.006), handMat);
-    minHand.position.y = 0.06;
-    minPivot.add(minHand);
-    faceGroup.add(minPivot);
-    minuteHands.push(minPivot);
-
-    group.add(faceGroup);
-  }
-
-  // Open Arched Belfry + Steep Gothic Spire Roof
-  const belfryCore = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.32), darkStoneMat);
-  belfryCore.position.set(0.08, 1.79, -0.05);
-  group.add(belfryCore);
-  for (const dx of [-0.18, 0.18]) {
-    for (const dz of [-0.18, 0.18]) {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 6), stoneMat);
-      col.position.set(0.08 + dx, 1.79, -0.05 + dz);
-      group.add(col);
-    }
-  }
-
-  const spireRoof = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.5, 4), slateMat);
-  spireRoof.rotation.y = Math.PI / 4;
-  spireRoof.position.set(0.08, 2.13, -0.05);
-  spireRoof.castShadow = true;
-  group.add(spireRoof);
-
-  const lanternMat = new THREE.MeshStandardMaterial({
-    color: 0xffe49e,
-    emissive: new THREE.Color(0xffc95c),
-    emissiveIntensity: 0.3,
-  });
-  nightMats.push({
-    material: lanternMat,
-    dayIntensity: 0.3,
-    sunsetIntensity: 1.0,
+    material: lampGlowMat,
+    dayIntensity: 0.2,
+    sunsetIntensity: 0.95,
     nightIntensity: 2.3,
   });
-  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.09, 8), lanternMat);
-  lantern.position.set(0.08, 2.24, -0.05);
-  group.add(lantern);
 
-  const finial = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.14, 8), goldMat);
-  finial.position.set(0.08, 2.44, -0.05);
-  group.add(finial);
+  // Victoria Embankment stone wall + coping + 4 Victorian lamp posts (strictly inside plinth)
+  const embankment = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.072, 0.056), trimStoneMat);
+  embankment.position.set(0, 0.061, 0.555);
+  embankment.receiveShadow = true;
+  group.add(embankment);
+
+  const coping = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.018, 0.078), stoneMat);
+  coping.position.set(0, 0.104, 0.555);
+  group.add(coping);
+
+  for (const lx of [-0.74, -0.26, 0.26, 0.74]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, 0.14, 6), ironMat);
+    post.position.set(lx, 0.18, 0.535);
+    group.add(post);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), lampGlowMat);
+    globe.position.set(lx, 0.26, 0.535);
+    group.add(globe);
+  }
+
+  // Tiered Westminster Limestone Plaza Terrace beneath Elizabeth Tower (zero overhanging/colliding side wings!)
+  const outerPlaza = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.036, 0.86), trimStoneMat);
+  outerPlaza.position.set(0, 0.042, TZ);
+  outerPlaza.receiveShadow = true;
+  group.add(outerPlaza);
+
+  const innerPlaza = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.018, 0.68), stoneMat);
+  innerPlaza.position.set(0, 0.061, TZ);
+  innerPlaza.receiveShadow = true;
+  group.add(innerPlaza);
+
+  // Subtle paved walkway connecting the Westminster plaza to Victoria Embankment
+  const walkway = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.022, 0.24), stoneMat);
+  walkway.position.set(0, 0.036, 0.44);
+  walkway.receiveShadow = true;
+  group.add(walkway);
+
+  // Architectural Night Uplight & Warm Ayrton Lantern Glow
+  const facadeUplight = new THREE.PointLight(0xffd488, 0, 3.8, 1.45);
+  facadeUplight.position.set(0.42, 0.95, 0.52);
+  group.add(facadeUplight);
+
+  const ayrtonLight = new THREE.PointLight(0xffcf68, 0, 2.2, 1.5);
+  ayrtonLight.position.set(0, TERRACE_Y + TOWER_HEIGHT * 0.8, TZ + 0.18);
+  group.add(ayrtonLight);
+
+  // Mount optimized Draco+WebP Elizabeth Tower .glb (90 KB, 21.5k tris)
+  const mounted = mountNormalizedGlb({
+    url: "/models/big-ben.glb",
+    parent: group,
+    targetHeight: TOWER_HEIGHT,
+    baseY: TERRACE_Y,
+    offsetX: 0,
+    offsetZ: TZ,
+    roughnessFloor: 0.48,
+    metalnessCeil: 0.35,
+    onMeshLoaded: (wrapper) => {
+      wrapper.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+          // Use diffuse map as emissiveMap so bright cream clock dials & golden tracery glow warmly at night
+          mat.emissive.setHex(0xffe0a3);
+          if (mat.map && !mat.emissiveMap) {
+            mat.emissiveMap = mat.map;
+          }
+          nightMats.push({
+            material: mat,
+            dayIntensity: 0.0,
+            sunsetIntensity: 0.22,
+            nightIntensity: 0.62,
+          });
+        }
+      });
+      applyNightMaterials(nightMats, currentMode);
+    },
+  });
+
+  // Manicured Parliament Square Plane Trees (strictly clear of plaza & embankment)
+  for (const [x, z, s] of [
+    [-0.78, -0.34, 0.82],
+    [0.78, -0.34, 0.8],
+    [-0.74, 0.2, 0.74],
+    [0.74, 0.2, 0.76],
+  ] as const) {
+    const tree = createMiniTree("round", s);
+    tree.position.set(x, 0.025, z);
+    group.add(tree);
+  }
+
+  const applyLights = (mode: LightingMode) => {
+    currentMode = mode;
+    applyNightMaterials(nightMats, mode);
+    facadeUplight.intensity = mode === "night" ? 2.8 : mode === "sunset" ? 1.2 : 0;
+    ayrtonLight.intensity = mode === "night" ? 1.8 : mode === "sunset" ? 0.7 : 0;
+  };
 
   return {
     group,
-    setLighting: (mode) => applyNightMaterials(nightMats, mode),
-    update: (elapsed) => {
-      for (const hand of minuteHands) {
-        hand.rotation.z = -elapsed * 0.45;
+    setLighting: applyLights,
+    update: (elapsed, mode) => {
+      if (mode === "night") {
+        const pulse = 0.5 + 0.5 * Math.sin(elapsed * 2.2);
+        ayrtonLight.intensity = 1.65 + pulse * 0.65;
       }
     },
-    dispose: () => disposeGroup(group),
+    dispose: () => {
+      mounted.cancel();
+      disposeGroup(group);
+    },
   };
 }
 
