@@ -148,7 +148,7 @@ export function TriviaModal({
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-[var(--surface)] shadow-[0_24px_60px_-16px_rgba(9,28,36,0.35)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Unified Deep Petrol Header */}
