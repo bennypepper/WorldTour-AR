@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Award, Compass, RotateCcw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { Award, RotateCcw, Trophy } from "lucide-react";
 import { LANDMARKS } from "@/data/landmarks";
 import { getPassportStats } from "@/lib/passport";
 import { STRINGS } from "@/lib/i18n";
@@ -55,18 +55,14 @@ export function PassportView({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Indigo-Navy Passport Book Cover Header */}
-      <section className="overflow-hidden rounded-3xl border border-[#243E5C] bg-[var(--passport-navy)] text-white shadow-lg">
-        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      {/* Deep Petrol Passport Cover Header (Flat Architectural Framing, Zero Nested SaaS KPI Boxes) */}
+      <section className="overflow-hidden rounded-2xl border border-[#0B2D3A] bg-[var(--ink)] text-white">
+        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-10">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4A853]/40 bg-[#D4A853]/10 px-3 py-1 text-xs font-semibold text-[#F0D18D]">
-              <Compass className="h-3.5 w-3.5" />
-              <span>WORLDTOUR AR · PASSPORT BOOK</span>
-            </div>
-            <h1 className="font-display mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
               {t.passport.coverHeading}
             </h1>
-            <p className="mt-1.5 text-sm text-slate-300">
+            <p className="mt-1.5 text-sm text-[#B6CCD4]">
               {t.passport.coverSubheading}
             </p>
 
@@ -74,7 +70,7 @@ export function PassportView({
             <div className="mt-5 max-w-sm">
               <label
                 htmlFor="explorer-name-input"
-                className="block text-xs font-semibold text-[#F0D18D]"
+                className="block text-[11px] font-bold tracking-wider text-[#DFB664] uppercase"
               >
                 {t.passport.holderLabel}
               </label>
@@ -85,48 +81,50 @@ export function PassportView({
                 value={state.explorerName}
                 onChange={(e) => onNameChange(e.target.value)}
                 placeholder={t.passport.holderPlaceholder}
-                className="mt-1.5 w-full rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-slate-400 focus:border-[#D4A853] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/20 bg-white/8 px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-[#8CA8B3] focus:border-[#DFB664] focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Live Expedition Telemetry & Certificate Trigger */}
-          <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
+          {/* Flat Hairline Expedition Telemetry & Certificate Trigger */}
+          <div className="border-t border-white/15 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-semibold text-white">
                 {t.passport.progressLabel(stats.collected, stats.total)}
               </span>
-              <span className="font-display text-2xl font-bold text-[#F0D18D]">
+              <span className="font-display tabular-nums text-2xl font-bold text-[#DFB664]">
                 {stats.percent}%
               </span>
             </div>
-            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#EE4D2D] to-[#D4A853] transition-all duration-500"
+                className={`h-full rounded-full transition-all duration-500 ${
+                  stats.isComplete
+                    ? "bg-[#C89B3C]"
+                    : "bg-[var(--brand-vermilion)]"
+                }`}
                 style={{ width: `${stats.percent}%` }}
               />
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-white/8 px-3.5 py-2.5">
-                <div className="flex items-center gap-1.5 text-xs text-slate-300">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#5CC4D4]" />
-                  <span>{t.passport.arVerifiedStat}</span>
-                </div>
-                <p className="mt-1 text-lg font-bold text-white">
+            <dl className="mt-5 grid grid-cols-2 divide-x divide-white/15 border-y border-white/15 py-3">
+              <div className="pr-4">
+                <dt className="text-[11px] font-semibold tracking-wider text-[#9BB7C1] uppercase">
+                  {t.passport.arVerifiedStat}
+                </dt>
+                <dd className="tabular-nums mt-0.5 text-lg font-bold text-white">
                   {stats.arVerified} / {stats.total}
-                </p>
+                </dd>
               </div>
-              <div className="rounded-xl bg-white/8 px-3.5 py-2.5">
-                <div className="flex items-center gap-1.5 text-xs text-slate-300">
-                  <Sparkles className="h-3.5 w-3.5 text-[#F0D18D]" />
-                  <span>{t.passport.goldSealsStat}</span>
-                </div>
-                <p className="mt-1 text-lg font-bold text-white">
+              <div className="pl-4">
+                <dt className="text-[11px] font-semibold tracking-wider text-[#9BB7C1] uppercase">
+                  {t.passport.goldSealsStat}
+                </dt>
+                <dd className="tabular-nums mt-0.5 text-lg font-bold text-[#DFB664]">
                   {stats.goldSeals} / {stats.total}
-                </p>
+                </dd>
               </div>
-            </div>
+            </dl>
 
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <button
@@ -134,8 +132,8 @@ export function PassportView({
                 onClick={onOpenCertificate}
                 className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                   stats.isComplete
-                    ? "bg-[#D4A853] text-[#162C46] hover:bg-[#E2BA68]"
-                    : "border border-white/25 bg-white/10 text-white hover:bg-white/20"
+                    ? "bg-[#C89B3C] text-[#0E3A4A] hover:bg-[#D9AE51]"
+                    : "bg-white text-[var(--ink)] hover:bg-[#EEF3F4]"
                 }`}
               >
                 <Award className="h-4 w-4" />
@@ -147,7 +145,7 @@ export function PassportView({
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-3 py-2.5 text-xs font-semibold text-[#B6CCD4] transition-colors hover:border-white/40 hover:text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   {t.passport.resetBtn}
@@ -155,7 +153,7 @@ export function PassportView({
               )}
             </div>
             {!stats.isComplete && (
-              <p className="mt-2 text-xs text-slate-300">
+              <p className="mt-2.5 text-xs text-[#9BB7C1]">
                 {t.passport.certificateLockedHint(stats.remaining)}
               </p>
             )}
@@ -165,10 +163,10 @@ export function PassportView({
 
       {/* 16/16 Win State Banner */}
       {stats.isComplete && (
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-[#D4A853] bg-[#FFFDF6] p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#C89B3C] bg-[#FAF6EB] p-5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D4A853]/20 text-[#9B721C]">
-              <Trophy className="h-6 w-6" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C89B3C]/20 text-[#8D6818]">
+              <Trophy className="h-5 w-5" />
             </div>
             <div>
               <h2 className="font-display text-xl font-bold text-[var(--ink)]">
@@ -182,87 +180,97 @@ export function PassportView({
           <button
             type="button"
             onClick={onOpenCertificate}
-            className="shrink-0 rounded-xl bg-[var(--brand-vermilion)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--brand-vermilion-dark)]"
+            className="shrink-0 rounded-xl bg-[var(--brand-vermilion)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-vermilion-dark)]"
           >
             {t.passport.certificateBtn}
           </button>
         </div>
       )}
 
-      {/* Continent Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        {CONTINENT_FILTERS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => setFilter(c)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-              filter === c
-                ? "bg-[var(--ink)] text-white"
-                : "border border-[var(--border)] bg-white text-[var(--ink-muted)] hover:text-[var(--ink)]"
-            }`}
-          >
-            {t.continents[c]}
-          </button>
-        ))}
-      </div>
-
-      {/* 4x4 Passport Visa Stamp Pages */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {visibleLandmarks.map((landmark) => {
-          const rec = state.stamps[landmark.slug];
+      {/* Clean Underline Continent Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-5 border-b border-[var(--border)]">
+        {CONTINENT_FILTERS.map((c) => {
+          const active = filter === c;
           return (
             <button
-              key={landmark.slug}
+              key={c}
               type="button"
-              onClick={() => onInspectLandmark(landmark.slug)}
-              className={`group flex flex-col items-center rounded-2xl border p-4 text-center transition-all ${
-                rec
-                  ? "border-[#D6CCB8] bg-[#FFFDF9] shadow-sm hover:-translate-y-0.5 hover:shadow-md"
-                  : "border-dashed border-[var(--border)] bg-white/75 hover:border-[var(--brand-teal)]"
+              onClick={() => setFilter(c)}
+              className={`relative pb-2.5 text-sm font-semibold transition-colors ${
+                active
+                  ? "text-[var(--ink)]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
-              <CountryStampSvg landmark={landmark} record={rec} size={114} />
-
-              <h3 className="font-display mt-3 text-base font-bold text-[var(--ink)]">
-                {landmark.name[locale]}
-              </h3>
-              <p className="text-xs font-medium text-[var(--ink-muted)]">
-                {landmark.city[locale]}, {landmark.country[locale]}
-              </p>
-
-              <div className="mt-2.5 flex items-center gap-1.5">
-                {rec ? (
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                    {rec.bestScore}/{rec.totalQuestions} ·{" "}
-                    {rec.goldSeal ? t.passport.goldLabel : t.passport.stampedOn}
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-[var(--surface-tint)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
-                    {t.passport.lockedSlot}
-                  </span>
-                )}
-              </div>
-
-              <span className="mt-2 text-xs font-semibold text-[var(--brand-teal)] opacity-80 transition-opacity md:opacity-0 md:group-hover:opacity-100">
-                {t.passport.inspectLandmark}
-              </span>
+              {t.continents[c]}
+              {active && (
+                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[var(--brand-vermilion)]" />
+              )}
             </button>
           );
         })}
       </div>
 
+      {/* Ruled Ivory Passport Stamp Pages (Zero Drop Shadows, Zero Hover-Lift Cliché) */}
+      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#FAF8F3]">
+        <div className="grid grid-cols-2 divide-x divide-y divide-[#E4DEC9] sm:grid-cols-3 lg:grid-cols-4">
+          {visibleLandmarks.map((landmark) => {
+            const rec = state.stamps[landmark.slug];
+            return (
+              <button
+                key={landmark.slug}
+                type="button"
+                onClick={() => onInspectLandmark(landmark.slug)}
+                className={`group flex flex-col items-center p-5 text-center transition-colors ${
+                  rec
+                    ? "bg-[#FCFBF7] hover:bg-white"
+                    : "bg-[#F7F5EE]/75 hover:bg-white"
+                }`}
+              >
+                <div className="mb-1 flex w-full items-center justify-between text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+                  <span className="tabular-nums">
+                    No. {String(landmark.number).padStart(2, "0")}
+                  </span>
+                  {rec && (
+                    <span
+                      className={
+                        rec.goldSeal ? "text-[#9A711A]" : "text-emerald-700"
+                      }
+                    >
+                      {rec.bestScore}/{rec.totalQuestions}
+                    </span>
+                  )}
+                </div>
+
+                <CountryStampSvg landmark={landmark} record={rec} size={112} />
+
+                <h3 className="font-display mt-3 text-base leading-tight font-bold text-[var(--ink)]">
+                  {landmark.name[locale]}
+                </h3>
+                <p className="mt-0.5 text-xs font-medium text-[var(--ink-muted)]">
+                  {landmark.city[locale]}, {landmark.country[locale]}
+                </p>
+
+                <span className="mt-2.5 text-xs font-semibold text-[var(--brand-teal)] opacity-85 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+                  {t.passport.inspectLandmark}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Safe Reset Confirmation Dialog */}
       {confirmReset && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101E28]/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091C24]/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-dialog-title"
           onClick={() => setConfirmReset(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-white p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <h3

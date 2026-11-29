@@ -141,24 +141,23 @@ export function TriviaModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101E28]/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#091C24]/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="trivia-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Bar (WCAG AA Verified) */}
-        <div
-          className="flex items-center justify-between px-5 py-4 text-white"
-          style={{ backgroundColor: landmark.accentColor }}
-        >
+        {/* Unified Deep Petrol Header */}
+        <div className="flex items-center justify-between bg-[var(--ink)] px-5 py-4 text-white">
           <div>
-            <p className="text-xs font-semibold text-white/90">{t.quiz.title}</p>
-            <h2 id="trivia-modal-title" className="font-display text-xl font-bold">
+            <p className="tabular-nums text-[11px] font-bold tracking-wider text-[#9BB7C1] uppercase">
+              No. {String(landmark.number).padStart(2, "0")} — {t.quiz.title}
+            </p>
+            <h2 id="trivia-modal-title" className="font-display mt-0.5 text-2xl font-bold tracking-tight">
               {landmark.name[locale]}
             </h2>
           </div>
@@ -166,7 +165,7 @@ export function TriviaModal({
             type="button"
             onClick={onClose}
             aria-label={t.quiz.close}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white transition-colors hover:bg-white/22"
           >
             <X className="h-4 w-4" />
           </button>
@@ -274,7 +273,7 @@ export function TriviaModal({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-vermilion)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--brand-vermilion-dark)]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-vermilion)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-vermilion-dark)]"
                 >
                   {currentIdx + 1 < questions.length
                     ? t.quiz.nextQuestion

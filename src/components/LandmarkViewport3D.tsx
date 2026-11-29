@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Moon, Pause, Play, RotateCcw, Sparkles, Sun, Sunset } from "lucide-react";
+import { Moon, Pause, Play, RotateCcw, Sun, Sunset } from "lucide-react";
 import { buildLandmarkModel } from "@/lib/three/factory";
 import type { BuiltLandmark } from "@/lib/three/materials";
 import type { Landmark, LightingMode, Locale } from "@/types/worldtour";
@@ -40,6 +40,7 @@ export function LandmarkViewport3D({
 
   const [webglError, setWebglError] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const autoRotateRef = useRef(true);
   const lightingRef = useRef<LightingMode>(lighting);
@@ -419,6 +420,7 @@ export function LandmarkViewport3D({
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (!hasInteracted) setHasInteracted(true);
     if (activePointersRef.current.size === 2) {
       const pts = Array.from(activePointersRef.current.values());
       lastPinchDistRef.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -479,21 +481,22 @@ export function LandmarkViewport3D({
 
   const t = STRINGS[locale];
   const activeHotspot = landmark.hotspots.find((h) => h.id === activeHotspotId);
+  const isDarkHud = lighting === "night" || lighting === "sunset";
 
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-2xl border border-[var(--border)] select-none ${className}`}
+      className={`relative overflow-hidden select-none ${className}`}
       style={{ background: BACKDROPS[lighting] }}
     >
       {webglError ? (
-        <div className="flex h-full min-h-[380px] flex-col items-center justify-center p-6 text-center">
+        <div className="flex h-full min-h-[300px] flex-col items-center justify-center p-6 text-center">
           <img
             src={landmark.markerImage}
             alt={landmark.name[locale]}
-            className="mb-4 h-44 w-44 rounded-xl object-cover shadow-md"
+            className="mb-4 h-40 w-40 rounded-xl border border-[var(--border)] object-cover"
           />
-          <p className="text-sm font-medium text-[var(--ink)]">
+          <p className="text-sm font-semibold text-[var(--ink)]">
             {landmark.name[locale]}
           </p>
           <p className="mt-1 max-w-xs text-xs text-[var(--ink-muted)]">
@@ -513,7 +516,7 @@ export function LandmarkViewport3D({
         />
       )}
 
-      {/* Ref-Driven 60fps 3D Hotspot Callout Pins (Zero 20Hz React Re-renders) */}
+      {/* Ref-Driven 60fps 3D Hotspot Callout Pins (Adaptive Contrast in Day vs Sunset/Night) */}
       {!webglError &&
         landmark.hotspots.map((hs, idx) => (
           <button
@@ -527,10 +530,12 @@ export function LandmarkViewport3D({
               onSelectHotspot(activeHotspotId === hs.id ? null : hs.id)
             }
             style={{ opacity: 0 }}
-            className={`absolute top-0 left-0 z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-bold shadow-md transition-colors ${
+            className={`tabular-nums absolute top-0 left-0 z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors ${
               activeHotspotId === hs.id
                 ? "border-white bg-[var(--brand-vermilion)] text-white"
-                : "border-white/90 bg-[#18292F]/88 text-white hover:bg-[var(--brand-vermilion)]"
+                : isDarkHud
+                  ? "border-[#0E3A4A]/50 bg-white text-[#0E3A4A] hover:bg-[var(--brand-vermilion)] hover:text-white"
+                  : "border-white/95 bg-[#0E3A4A] text-white hover:bg-[var(--brand-vermilion)]"
             }`}
             aria-label={`${hs.title[locale]} (${idx + 1})`}
           >
@@ -538,8 +543,14 @@ export function LandmarkViewport3D({
           </button>
         ))}
 
-      {/* Top-Left Lighting Mode Switcher */}
-      <div className="absolute top-3 left-3 z-20 flex items-center gap-1 rounded-full border border-white/25 bg-white/88 p-1 shadow-sm backdrop-blur-md">
+      {/* Top-Left Lighting Mode Switcher (Adapts to Light/Dark Stage) */}
+      <div
+        className={`absolute top-3.5 left-3.5 z-20 flex items-center gap-0.5 rounded-full border p-1 backdrop-blur-md transition-colors ${
+          isDarkHud
+            ? "border-white/15 bg-[#0B1F2A]/72"
+            : "border-[#0E3A4A]/12 bg-white/85"
+        }`}
+      >
         {(
           [
             { id: "day", icon: Sun, label: t.lighting.day },
@@ -553,8 +564,12 @@ export function LandmarkViewport3D({
             onClick={() => onLightingChange(id)}
             className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
               lighting === id
-                ? "bg-[var(--passport-navy)] text-white"
-                : "text-[var(--ink)] hover:bg-black/5"
+                ? isDarkHud
+                  ? "bg-white text-[#0E3A4A]"
+                  : "bg-[#0E3A4A] text-white"
+                : isDarkHud
+                  ? "text-white/80 hover:bg-white/10 hover:text-white"
+                  : "text-[#0E3A4A]/80 hover:bg-[#0E3A4A]/6 hover:text-[#0E3A4A]"
             }`}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -563,14 +578,18 @@ export function LandmarkViewport3D({
         ))}
       </div>
 
-      {/* Top-Right Camera Controls */}
-      <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+      {/* Top-Right Camera Controls (Adaptive Light/Dark Glass) */}
+      <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setAutoRotate((v) => !v)}
           title={t.explore.autoRotate}
           aria-label={t.explore.autoRotate}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/88 text-[var(--ink)] shadow-sm backdrop-blur-md transition-colors hover:bg-white"
+          className={`flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
+            isDarkHud
+              ? "border-white/15 bg-[#0B1F2A]/72 text-white/90 hover:bg-[#0B1F2A]/90"
+              : "border-[#0E3A4A]/12 bg-white/85 text-[#0E3A4A] hover:bg-white"
+          }`}
         >
           {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
@@ -579,45 +598,63 @@ export function LandmarkViewport3D({
           onClick={handleResetView}
           title={t.explore.resetView}
           aria-label={t.explore.resetView}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/88 text-[var(--ink)] shadow-sm backdrop-blur-md transition-colors hover:bg-white"
+          className={`flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
+            isDarkHud
+              ? "border-white/15 bg-[#0B1F2A]/72 text-white/90 hover:bg-[#0B1F2A]/90"
+              : "border-[#0E3A4A]/12 bg-white/85 text-[#0E3A4A] hover:bg-white"
+          }`}
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Active Hotspot Detail Overlay Card */}
+      {/* Mobile-Only Adaptive Hotspot Caption (On Desktop, details expand cleanly inside the Right Inspector) */}
       {activeHotspot && (
-        <div className="absolute right-3 bottom-11 left-3 z-20 mx-auto max-w-md rounded-xl border border-white/30 bg-white/95 p-3.5 shadow-lg backdrop-blur-md">
+        <div
+          className={`absolute right-3 bottom-9 left-3 z-20 rounded-xl border p-3 backdrop-blur-md lg:hidden ${
+            isDarkHud
+              ? "border-white/15 bg-[#0B1F2A]/88 text-white"
+              : "border-[#0E3A4A]/12 bg-white/95 text-[#0E3A4A]"
+          }`}
+        >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-[var(--brand-vermilion)]" />
-              <p className="text-sm font-bold text-[var(--ink)]">
-                {activeHotspot.title[locale]}
-              </p>
-            </div>
+            <p className="text-xs font-bold">{activeHotspot.title[locale]}</p>
             <button
               type="button"
               onClick={() => onSelectHotspot(null)}
               aria-label={t.quiz.close}
-              className="rounded px-1.5 py-0.5 text-xs font-medium text-[var(--ink-muted)] hover:bg-black/5"
+              className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
+                isDarkHud
+                  ? "text-white/70 hover:bg-white/10"
+                  : "text-[#526B75] hover:bg-black/5"
+              }`}
             >
               ×
             </button>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+          <p
+            className={`mt-1 text-xs leading-relaxed ${
+              isDarkHud ? "text-white/80" : "text-[#526B75]"
+            }`}
+          >
             {activeHotspot.detail[locale]}
           </p>
         </div>
       )}
 
-      {/* Subtle Drag Hint Footer */}
-      <div className="pointer-events-none absolute right-0 bottom-2 left-0 z-10 flex justify-center">
+      {/* Quiet Bottom Metadata & Auto-Fading Orbit Hint */}
+      <div className="pointer-events-none absolute right-3.5 bottom-3.5 left-3.5 z-10 flex items-center justify-between gap-2">
         <span
-          className={`rounded-full px-3 py-1 text-[11px] font-medium backdrop-blur-sm ${
-            lighting === "night"
-              ? "bg-black/40 text-white/85"
-              : "bg-white/80 text-[var(--ink-muted)]"
+          className={`tabular-nums hidden font-mono text-[11px] font-medium tracking-tight sm:inline ${
+            isDarkHud ? "text-white/65" : "text-[#0E3A4A]/60"
           }`}
+        >
+          {landmark.coordinates}
+        </span>
+        <span
+          className={`mx-auto text-[11px] font-medium transition-opacity duration-500 sm:mx-0 ${
+            hasInteracted ? "opacity-0" : "opacity-100"
+          } ${isDarkHud ? "text-white/65" : "text-[#0E3A4A]/60"}`}
         >
           {t.explore.dragHint}
         </span>

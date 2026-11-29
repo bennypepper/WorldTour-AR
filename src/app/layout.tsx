@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Barlow_Semi_Condensed, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const barlowDisplay = Barlow_Semi_Condensed({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-display",
   display: "swap",
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -48,7 +48,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${fraunces.variable} ${plusJakarta.variable}`}>
+    <html
+      lang="id"
+      className={`${barlowDisplay.variable} ${plusJakarta.variable}`}
+    >
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

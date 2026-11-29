@@ -34,7 +34,7 @@ export function MarkersView({
       {/* Header + Print Action */}
       <div className="no-print flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
-          <h1 className="font-display text-3xl font-bold text-[var(--ink)]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--ink)]">
             {t.markers.title}
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-muted)]">
@@ -44,21 +44,21 @@ export function MarkersView({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--passport-navy)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3B5C]"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#164E62]"
         >
           <Printer className="h-4 w-4" />
           {t.markers.printDeck}
         </button>
       </div>
 
-      {/* 16 Marker Cards Grid */}
+      {/* 16 Marker Cards Grid (Flat Hairlines, Zero Drop Shadows) */}
       <div className="print-marker-grid grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {LANDMARKS.map((landmark) => {
           const stamped = Boolean(passport.stamps[landmark.slug]);
           return (
             <div
               key={landmark.slug}
-              className="print-marker-card overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-sm transition-shadow hover:shadow-md"
+              className="print-marker-card overflow-hidden rounded-2xl border border-[var(--border)] bg-white transition-colors hover:border-[var(--ink)]"
             >
               <button
                 type="button"
@@ -72,14 +72,14 @@ export function MarkersView({
                   loading="lazy"
                   className="h-full w-full rounded-xl object-contain"
                 />
-                <span className="no-print absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#18292F]/80 text-white opacity-80 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+                <span className="no-print absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0E3A4A]/85 text-white opacity-80 transition-opacity md:opacity-0 md:group-hover:opacity-100">
                   <Maximize2 className="h-3.5 w-3.5" />
                 </span>
               </button>
 
               <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] px-3.5 py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[var(--ink)]">
+                  <p className="tabular-nums truncate text-sm font-bold text-[var(--ink)]">
                     {String(landmark.number).padStart(2, "0")}. {landmark.name[locale]}
                   </p>
                   <p className="truncate text-xs text-[var(--ink-muted)]">
@@ -91,13 +91,13 @@ export function MarkersView({
                   onClick={() => onInspectLandmark(landmark.slug)}
                   title={t.markers.inspectIn3D}
                   aria-label={`${t.markers.inspectIn3D}: ${landmark.name[locale]}`}
-                  className="no-print flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--brand-teal)] hover:text-[var(--brand-teal)]"
+                  className="no-print flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
                 >
                   <Box className="h-4 w-4" />
                 </button>
               </div>
               {stamped && (
-                <div className="no-print bg-emerald-50 px-3.5 py-1 text-[11px] font-semibold text-emerald-800">
+                <div className="no-print border-t border-emerald-200 bg-emerald-50 px-3.5 py-1 text-[11px] font-semibold text-emerald-800">
                   {t.explore.stampedBadge}
                 </div>
               )}
@@ -108,7 +108,7 @@ export function MarkersView({
 
       {/* 5-Step How to Use Guide */}
       <section className="no-print rounded-2xl border border-[var(--border)] bg-white p-6">
-        <h2 className="font-display text-2xl font-bold text-[var(--ink)]">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
           {t.markers.howToTitle}
         </h2>
         <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -117,7 +117,7 @@ export function MarkersView({
               key={idx}
               className="rounded-xl bg-[var(--surface-tint)] p-4 text-sm leading-relaxed text-[var(--ink)]"
             >
-              <span className="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--brand-vermilion)] text-xs font-bold text-white">
+              <span className="tabular-nums mb-2 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--ink)] text-xs font-bold text-white">
                 {idx + 1}
               </span>
               <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
@@ -130,7 +130,7 @@ export function MarkersView({
 
       {/* Original Ma Chung Development Team Credits */}
       <section className="no-print rounded-2xl border border-[var(--border)] bg-white p-6">
-        <h2 className="font-display text-2xl font-bold text-[var(--ink)]">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
           {t.markers.teamTitle}
         </h2>
         <p className="mt-1 max-w-2xl text-sm text-[var(--ink-muted)]">
@@ -143,7 +143,7 @@ export function MarkersView({
               href={member.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] p-4 transition-colors hover:border-[var(--brand-teal)] hover:bg-[#F5FAFA]"
+              className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] p-4 transition-colors hover:border-[var(--ink)] hover:bg-[var(--canvas)]"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-[var(--ink)]">
@@ -162,14 +162,14 @@ export function MarkersView({
       {/* Fullscreen Marker Lightbox for Phone-to-Laptop Scanning */}
       {zoomed && (
         <div
-          className="no-print fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0F1A22]/90 p-4 backdrop-blur-sm"
+          className="no-print fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#091C24]/90 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="marker-lightbox-title"
           onClick={() => setZoomed(null)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-3xl bg-white p-4 shadow-2xl"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">

@@ -631,7 +631,7 @@ export function ARCameraView({
             dragXRef.current = null;
           }
         }}
-        className={`relative h-[70vh] min-h-[460px] w-full overflow-hidden rounded-3xl border border-[var(--border)] bg-[#101C26] shadow-lg ${
+        className={`relative h-[70vh] min-h-[460px] w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0A222D] ${
           isRunning ? "touch-none" : ""
         }`}
       >
@@ -654,20 +654,20 @@ export function ARCameraView({
         {/* Idle / Pre-Camera Welcome State */}
         {status === "idle" && (
           <div className="relative z-10 flex h-full flex-col items-center justify-center p-6 text-center text-white">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand-vermilion)]/20 text-[var(--brand-vermilion)]">
-              <Camera className="h-8 w-8" />
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/8 text-[var(--brand-vermilion)]">
+              <Camera className="h-7 w-7" />
             </div>
-            <h1 className="font-display text-2xl font-bold sm:text-3xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {t.ar.title}
             </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#B6CCD4]">
               {t.ar.subtitle}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => void startSession()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-vermilion)] px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-[var(--brand-vermilion-dark)]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-vermilion)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-vermilion-dark)]"
               >
                 <Camera className="h-4 w-4" />
                 {t.ar.startCamera}
@@ -675,7 +675,7 @@ export function ARCameraView({
               <button
                 type="button"
                 onClick={onOpenMarkers}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/8 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15"
               >
                 <Images className="h-4 w-4" />
                 {t.ar.openMarkers}
@@ -684,7 +684,7 @@ export function ARCameraView({
             <button
               type="button"
               onClick={() => onSwitchTo3D()}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7AD3E0] hover:underline"
+              className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7AD3E0] hover:underline"
             >
               <Box className="h-3.5 w-3.5" />
               {t.ar.switchTo3D}
@@ -694,13 +694,13 @@ export function ARCameraView({
 
         {/* Loading State with Safe Cancel Action */}
         {status === "loading" && (
-          <div className="relative z-20 flex h-full flex-col items-center justify-center bg-[#101C26]/85 p-6 text-center text-white">
+          <div className="relative z-20 flex h-full flex-col items-center justify-center bg-[#0A222D]/90 p-6 text-center text-white">
             <Loader2 className="h-10 w-10 animate-spin text-[var(--brand-vermilion)]" />
             <p className="mt-4 text-sm font-semibold">{t.ar.initializing}</p>
             <button
               type="button"
               onClick={stopSession}
-              className="mt-5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              className="mt-5 rounded-xl border border-white/20 bg-white/8 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
             >
               {t.ar.cancelLoading}
             </button>
@@ -722,7 +722,7 @@ export function ARCameraView({
                   ? t.ar.noCameraTitle
                   : t.ar.targetsMissingTitle}
             </h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#B6CCD4]">
               {status === "error-permission"
                 ? t.ar.permissionDeniedBody
                 : status === "error-nocamera"
@@ -733,7 +733,7 @@ export function ARCameraView({
               <button
                 type="button"
                 onClick={() => void startSession()}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/8 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/15"
               >
                 <RefreshCw className="h-4 w-4" />
                 {t.ar.retryCamera}
@@ -753,8 +753,8 @@ export function ARCameraView({
         {/* Live AR HUD Overlay */}
         {(status === "scanning" || status === "tracking") && (
           <>
-            <div className="absolute top-3 right-3 left-3 z-20 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md">
+            <div className="absolute top-3.5 right-3.5 left-3.5 z-20 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1 rounded-full border border-white/15 bg-[#0B1F2A]/75 p-1 backdrop-blur-md">
                 {(
                   [
                     { id: "day", icon: Sun },
@@ -782,7 +782,7 @@ export function ARCameraView({
                 <button
                   type="button"
                   onClick={handleSnapshot}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] shadow hover:bg-white"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] hover:bg-[#EDF1F2]"
                 >
                   <Camera className="h-3.5 w-3.5" />
                   {t.ar.takeSnapshot}
@@ -790,7 +790,7 @@ export function ARCameraView({
                 <button
                   type="button"
                   onClick={stopSession}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1F2A]/75 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-[#0B1F2A]"
                 >
                   <CameraOff className="h-3.5 w-3.5" />
                   {t.ar.stopCamera}
@@ -798,26 +798,32 @@ export function ARCameraView({
               </div>
             </div>
 
+            {/* Signature White L-Corner Viewfinder Reticle (Matches Original Mobile Showcase) */}
             {status === "scanning" && (
               <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-6">
-                <div className="h-52 w-52 rounded-3xl border-2 border-dashed border-white/65 sm:h-64 sm:w-64" />
-                <div className="mt-5 rounded-full bg-black/65 px-4 py-2 text-center text-xs font-semibold text-white backdrop-blur-md">
+                <div className="relative h-52 w-52 sm:h-64 sm:w-64">
+                  <span className="absolute top-0 left-0 h-10 w-10 rounded-tl-2xl border-t-[3.5px] border-l-[3.5px] border-white/95" />
+                  <span className="absolute top-0 right-0 h-10 w-10 rounded-tr-2xl border-t-[3.5px] border-r-[3.5px] border-white/95" />
+                  <span className="absolute bottom-0 left-0 h-10 w-10 rounded-bl-2xl border-b-[3.5px] border-l-[3.5px] border-white/95" />
+                  <span className="absolute right-0 bottom-0 h-10 w-10 rounded-br-2xl border-r-[3.5px] border-b-[3.5px] border-white/95" />
+                </div>
+                <div className="mt-6 rounded-xl border border-white/15 bg-[#0B1F2A]/78 px-4 py-2 text-center text-xs font-semibold text-white backdrop-blur-md">
                   {t.ar.scanningPrompt}
                 </div>
-                <p className="mt-2 rounded-full bg-black/45 px-3 py-1 text-[11px] text-white/80">
+                <p className="mt-2 rounded-full border border-white/12 bg-[#0B1F2A]/65 px-3.5 py-1 text-[11px] text-white/85 backdrop-blur-sm">
                   {t.ar.lightingTip}
                 </p>
               </div>
             )}
 
             {snapshotToast && (
-              <div className="absolute top-16 left-1/2 z-30 -translate-x-1/2 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-lg">
+              <div className="absolute top-16 left-1/2 z-30 -translate-x-1/2 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white">
                 {t.ar.snapshotSaved}
               </div>
             )}
 
             {detected && (
-              <div className="absolute right-3 bottom-3 left-3 z-20 mx-auto max-w-lg rounded-2xl border border-white/25 bg-white/95 p-4 shadow-2xl backdrop-blur-md">
+              <div className="absolute right-3.5 bottom-3.5 left-3.5 z-20 mx-auto max-w-lg rounded-2xl border border-[var(--border)] bg-white/96 p-4 backdrop-blur-md">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand-teal)]">
@@ -825,7 +831,7 @@ export function ARCameraView({
                       <span>{t.ar.detectedBanner(detected.name[locale])}</span>
                     </div>
                     <p className="text-xs text-[var(--ink-muted)]">
-                      {detected.city[locale]}, {detected.country[locale]} ·{" "}
+                      {detected.city[locale]}, {detected.country[locale]} —{" "}
                       {detected.yearBuilt[locale]}
                     </p>
                   </div>
@@ -834,7 +840,7 @@ export function ARCameraView({
                     <button
                       type="button"
                       onClick={() => setShowInfoDrawer((v) => !v)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-tint)]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--ink)]"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
                       {t.ar.openInfo}
@@ -842,7 +848,7 @@ export function ARCameraView({
                     <button
                       type="button"
                       onClick={() => onOpenTrivia(detected)}
-                      className="animate-cta-pulse inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-vermilion)] px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-[var(--brand-vermilion-dark)]"
+                      className="animate-cta-pulse inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-vermilion)] px-3.5 py-2 text-xs font-bold text-white hover:bg-[var(--brand-vermilion-dark)]"
                     >
                       <Award className="h-3.5 w-3.5" />
                       {passport.stamps[detected.slug]?.goldSeal
@@ -867,8 +873,10 @@ export function ARCameraView({
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="mt-2.5 rounded-xl border-l-4 border-[var(--brand-vermilion)] bg-[#FFF4F1] p-2.5 text-xs leading-relaxed text-[#7A2715]">
-                      <strong>{t.explore.funFactTitle}:</strong>{" "}
+                    <div className="mt-2.5 rounded-xl bg-[var(--surface-tint)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink)]">
+                      <strong className="text-[var(--brand-teal)]">
+                        {t.explore.funFactTitle}:
+                      </strong>{" "}
                       {detected.funFact[locale]}
                     </div>
                   </div>
